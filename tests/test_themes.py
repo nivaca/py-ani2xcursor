@@ -93,6 +93,18 @@ class Variants(unittest.TestCase):
         # El original no se toca
         self.assertEqual((self.orig / "one/Plain/cursors/wait").read_bytes(), b"old")
 
+    def test_same_name_stops_before_writing(self):
+        # Otro juego con el mismo nombre que «Plain Set», en otra carpeta
+        make_theme(self.orig / "three", "Other", "Plain Set")
+        env = dict(os.environ, HOME=str(self.home))
+        r = subprocess.run([sys.executable, ROOT / "ani2xcursor.py", self.tmp / "dino.ani",
+                            "--orig", self.orig, "--dist", self.dist],
+                           env=env, capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("Plain_Set: one/Plain, three/Other", r.stderr)
+        # Nothing was written
+        self.assertFalse(self.dist.exists())
+
     def test_progress_companion(self):
         anis = self.tmp / "animated"
         anis.mkdir()

@@ -827,6 +827,17 @@ def main() -> None:
     themes = find_themes(args.orig)
     if not themes:
         sys.exit(f"No pointer sets (index.theme + cursors/) in {args.orig}.")
+    # Two sets with the same name would write the same folders: stop before
+    # anything is written, and say which sets they are
+    names: dict[str, list[Path]] = {}
+    for theme in themes:
+        names.setdefault(folder_name(theme_name(theme / "index.theme")), []).append(theme)
+    clashes = {n: ts for n, ts in names.items() if len(ts) > 1}
+    if clashes:
+        lines = [f"  {n}: " + ", ".join(str(t.relative_to(args.orig)) for t in ts)
+                 for n, ts in clashes.items()]
+        sys.exit("Pointer sets with the same name (change the Name= of one in its "
+                 "index.theme, or move it out):\n" + "\n".join(lines))
     # Las variantes van aparte, en dist/
     args.dist.mkdir(parents=True, exist_ok=True)
     root = args.dist.resolve()
