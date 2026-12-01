@@ -130,6 +130,23 @@ Después se elige un tema en Preferencias del sistema → Apariencia →
 Cursores, o con `plasma-apply-cursortheme Breeze_Dark-dinosaur`. Al abrir
 un programa aparece el cursor.
 
+### Un cursor de progreso propio
+
+Por omisión, el mismo cursor sirve de cursor de espera y de cursor de
+progreso (el de un programa que está arrancando, o que trabaja mientras se
+lo puede seguir usando). Muchos juegos traen uno aparte para el progreso,
+casi siempre una flecha con algo que gira al lado. Basta ponerlo junto al
+otro, como `NAME.progress.ani`: los temas de `NAME` toman `NAME.ani` como
+cursor de espera y `NAME.progress.ani` como cursor de progreso.
+
+```
+animated/hourglass.ani            espera: el reloj de arena solo
+animated/hourglass.progress.ani   progreso: una flecha con el reloj
+```
+
+`--list` indica «own progress cursor» para estos, y un `.progress.ani`
+nunca se convierte como cursor aparte.
+
 El nombre que se añade a los temas es el del archivo `.ani`, con los
 espacios cambiados por `_`: `Busy Cat.ani` da «Breeze Dark-Busy_Cat». Para
 cambiarlo basta con renombrar el archivo; si dos archivos dieran el mismo

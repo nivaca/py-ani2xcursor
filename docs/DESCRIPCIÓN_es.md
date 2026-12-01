@@ -1,4 +1,4 @@
-# py-ani2xcursor 1.2.0: descripción
+# py-ani2xcursor 1.3.0: descripción
 
 ## Análisis
 
@@ -8,8 +8,9 @@ de progreso, en copias de temas de punteros ya existentes, que llevan al
 final del nombre el del cursor. Nicolas Vaughan lo hizo el 1 de diciembre
 de 2026 para un cursor concreto, el dinosaurio que camina de los viejos
 temas de Windows; por eso se llamó primero py-ani2xcursor-dino. En la
-versión 1.1.0 pasó a aceptar cualquier número de cursores, y en la 1.2.0,
-la primera publicada como versión, a dejar elegir cuáles se convierten.
+versión 1.1.0 pasó a aceptar cualquier número de cursores, en la 1.2.0, la
+primera publicada como versión, a dejar elegir cuáles se convierten, y en
+la 1.3.0 a dar a cada uno su propio cursor de progreso.
 
 Los requisitos salieron de ahí. El cursor tenía que verse en Plasma 6 tal
 como era, con sus seis cuadros, sus tiempos y su punto activo, sin que el
@@ -54,7 +55,15 @@ Capitaine Cursors desde sus fuentes, `xcursorgen.py` reemplaza a
 
 El script está escrito en Python 3.14 y solo usa la biblioteca estándar;
 `tools/xcursorgen.py` usa Pillow para leer los PNG. El proyecto tiene 13
-archivos de código y unas 2200 líneas.
+archivos de código y unas 2300 líneas.
+
+### Cursor de progreso propio
+
+Si junto a `NAME.ani` hay un `NAME.progress.ani`, los temas de `NAME` lo
+usan como cursor de progreso (una flecha con el signo de espera) y
+`NAME.ani` como cursor de espera; si no, el mismo sirve para los dos. Ese
+archivo nunca se convierte solo, y si no se puede leer se usa el de espera
+para los dos, con error al final.
 
 ### Elección de los cursores
 
@@ -126,22 +135,24 @@ el activo.
 
 ## Validación
 
-Hay 24 pruebas en tres archivos, que `tools/test.py` corre en paralelo, cada
-archivo en un proceso propio. No usan el dinosaurio: hacen sus propios
-`.ani` de 4 bits. Comprueban la lectura del `.ani` (cuadros, punto activo,
-tiempos, `seq ` y `rate`, paleta, máscara, píxeles invertidos y un archivo
-que no es `.ani`), los cuadros PNG con cada filtro y con paleta, los
-cuadros de varios tamaños y la elección entre ellos, la reducción por
-promedio, el Xcursor en cada tamaño, el alfa premultiplicado, los
-cuadros SVG y su `metadata.json`, y el sustituto de `xcursorgen`. Sobre
-temas pequeños hechos en la prueba revisan las copias y sus nombres con
+Hay 25 pruebas en tres archivos, que `tools/test.py` corre en paralelo,
+cada archivo en un proceso propio. No usan el dinosaurio: hacen sus
+propios `.ani` de 4 bits. Comprueban la lectura del `.ani` (cuadros, punto
+activo, tiempos, `seq ` y `rate`, paleta, máscara, píxeles invertidos y un
+archivo que no es `.ani`), los cuadros PNG con cada filtro y con paleta,
+los cuadros de varios tamaños y la elección entre ellos, la reducción por
+promedio, el Xcursor en cada tamaño, el alfa premultiplicado, los cuadros
+SVG y su `metadata.json`, y el sustituto de `xcursorgen`. Sobre temas
+pequeños hechos en la prueba revisan las copias y sus nombres con
 traducciones, los roles y alias, un rol que era un enlace, los cursores
 escalables, un tema con solo fuentes, la repetición, una carpeta ajena que
 no debe borrarse, una carpeta con varios `.ani` (uno dañado y dos con el
 mismo sufijo), y la instalación y desinstalación en una carpeta personal
-hecha para la prueba, de todo o por cursor. Otras prueban la elección de
-cursores (nombres, exclusiones, repetidos, desconocidos, las respuestas del
-menú, `--list` y `--choose` sin terminal) y el empaquetado: la misma
+hecha para la prueba, de todo o por cursor, y un cursor con su propio
+cursor de progreso (usado solo en ese rol, nunca convertido solo, y
+reemplazado por el de espera si está dañado). Otras prueban la elección de
+cursores (nombres, exclusiones, repetidos, desconocidos, las respuestas
+del menú, `--list` y `--choose` sin terminal) y el empaquetado: la misma
 versión en el script, el spec, los registros de cambios y esta
 descripción, y la firma de una versión con una clave desechable en un
 `GNUPGHOME` temporal.
@@ -152,7 +163,8 @@ SVG, y los tres temas se instalaron y se eligieron en Plasma 6.8. Seis
 cursores (el dinosaurio y cinco libres: Capitaine, Bibata, apple_cursor,
 AceCursors y MaterialOS) se dibujaron cuadro por cuadro con su punto
 activo, y `libXcursor` cargó en cada tamaño los dieciocho temas hechos con
-ellos.
+ellos. Lo mismo se hizo con los cursores de progreso y con los dos relojes
+de arena de Hackneyed, construidos desde sus fuentes.
 
 ## Plataforma
 

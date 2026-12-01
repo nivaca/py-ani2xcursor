@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-ani2xcursor
-Version:        1.2.0
+Version:        1.3.0
 Release:        1%{?dist}
 Summary:        Turn animated Windows cursors (.ani) into KDE Plasma cursor themes
 
@@ -58,6 +58,10 @@ install -Dpm 0755 ani2xcursor.py %{buildroot}%{_bindir}/ani2xcursor
 %{_bindir}/ani2xcursor
 
 %changelog
+* Tue Dec 01 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.3.0-1
+- A progress cursor of its own for each animated cursor (NAME.progress.ani); the
+  free hourglass of Hackneyed among the cursors listed.
+
 * Tue Dec 01 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.2.0-1
 - First packaged release: choose the cursors to convert (by name,
   --exclude, --choose, --list), any number of .ani in animated/, PNG

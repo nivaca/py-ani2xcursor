@@ -3,6 +3,21 @@ Changelog
 
 *(Español: [CHANGELOG_es.md](CHANGELOG_es.md))*
 
+## 1.3.0 (2026-12-01)
+
+- An animated cursor can have a progress cursor of its own: if
+  `animated/` has `NAME.progress.ani` next to `NAME.ani`, the themes of
+  `NAME` take it as the progress cursor (an arrow with something turning),
+  and `NAME.ani` stays the busy cursor. Without it, `NAME.ani` serves for
+  both, as before. `--list` says which cursors have one, and such a file is
+  never converted as a cursor of its own. If it can't be read, the busy
+  cursor is used for both, and the run ends with an error.
+- The free cursors known to work, in `docs/THIRD-PARTY.md`, now include the
+  hourglass of Hackneyed (built from its sources) and the progress cursors
+  of Bibata, apple_cursor and Capitaine.
+- Making a release turns on the releases of the Codeberg repository first,
+  which are off in a repository created through the API.
+
 ## 1.2.0 (2026-12-01)
 
 The first release, signed and with an RPM.

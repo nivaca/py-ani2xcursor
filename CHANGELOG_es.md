@@ -3,6 +3,22 @@ Cambios
 
 *(English: [CHANGELOG.md](CHANGELOG.md))*
 
+## 1.3.0 (2026-12-01)
+
+- Un cursor animado puede tener su propio cursor de progreso: si en
+  `animated/` hay un `NAME.progress.ani` junto a `NAME.ani`, los temas de
+  `NAME` lo toman como cursor de progreso (una flecha con algo que gira), y
+  `NAME.ani` sigue siendo el de espera. Sin él, `NAME.ani` sirve para los
+  dos, como antes. `--list` dice qué cursores tienen uno, y ese archivo
+  nunca se convierte como cursor aparte. Si no se puede leer, se usa el de
+  espera para los dos, y el script termina con error.
+- Los cursores libres que se sabe que funcionan, en
+  `docs/THIRD-PARTY_es.md`, incluyen ahora el reloj de arena de Hackneyed
+  (construido desde sus fuentes) y los cursores de progreso de Bibata,
+  apple_cursor y Capitaine.
+- Al hacer una versión, se activan antes las versiones (releases) del
+  repositorio de Codeberg, que vienen desactivadas en uno creado por la API.
+
 ## 1.2.0 (2026-12-01)
 
 La primera versión publicada, firmada y con RPM.

@@ -7,7 +7,7 @@ progress cursors, into copies of existing pointer themes, named after the
 cursor. Nicolas Vaughan made it on 1 December 2026, in one day. It began
 with a single cursor, the walking dinosaur of the old Windows themes,
 which I wanted to see again on my own desktop, and was first called
-py-ani2xcursor-dino. Here I explain how it was made, in nine stages.
+py-ani2xcursor-dino. Here I explain how it was made, in ten stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The script uses only the standard library of Python; the helper
@@ -218,10 +218,35 @@ GitHub and on Codeberg, through Codeberg's API. Installed from the RPM,
 the script is `/usr/bin/ani2xcursor`, where there is no `animated/` beside
 it, so it then works on the folders of the current directory.
 
+10. A progress cursor, and an hourglass
+---------------------------------------
+
+Until 1.2.0 one cursor served for both roles. That suits the dinosaur, but
+most sets draw the two apart: a busy cursor alone, and for progress an
+arrow with the busy sign next to it, since the program can still be used.
+Bibata, apple_cursor and Capitaine all ship such a second file. I did not
+want a new option for it, so it goes by name: `NAME.progress.ani`, next to
+`NAME.ani`, is the progress cursor of `NAME`'s themes. A folder never
+gives it as a cursor of its own, `--list` shows which cursors have one,
+and if it cannot be read the busy cursor serves for both, with an error at
+the end, as for a damaged `.ani`.
+
+The other addition is a real hourglass, which I had looked for in vain.
+The Hackneyed theme of Richard Ferreira, after the cursors of Windows 3.x,
+has one under an MIT-style licence, but only as sources: drawings for
+Inkscape and two small programs in C that make the `.cur` and `.ani`
+files. Its makefile built `wait.ani` and `progress.ani` in under a minute,
+once Inkscape was given through my wrapper (the same problem with
+`inkscape -V` as in stage 3), and again with `DARK_THEME=1` for the dark
+variant. The four files came out with the same size, which looked like a
+fault; they are different, only uncompressed bitmaps of the same number of
+frames and sizes. The hourglass turns fast and stops a quarter of a second
+on its fifth frame, as Hackneyed wants; the script keeps those times.
+
 Testing
 -------
 
-There are 24 tests, in three files, run in parallel by `tools/test.py`,
+There are 25 tests, in three files, run in parallel by `tools/test.py`,
 each file in a process of its own. They check the reading of the `.ani`
 (frames, hotspot, times, `seq ` and `rate`, palette, mask and inverted
 pixels, and a file that is not an `.ani`), PNG frames with every filter
@@ -239,14 +264,17 @@ themes made in the test: the copies and their names with translations, the
 roles and aliases, a role that was a link, the scalable cursors, a theme
 with only sources, running twice, a foreign folder that must not be
 removed, a folder of several `.ani` files (one of them damaged, two giving
-the same suffix), and installing and uninstalling in a home folder made
-for the test, all or by cursor.
+the same suffix), installing and uninstalling in a home folder made for
+the test, all or by cursor, and a cursor with its own progress cursor
+(used for that role only, never converted alone, and replaced by the busy
+cursor when it is damaged).
 
-Besides the tests, the frames were drawn and looked at, `libXcursor` loaded
-every cursor made at every size, Inkscape rendered the SVG frames, the
-cursor made by the stand-in for Capitaine was compared byte for byte with a
-second run, and the three themes were installed and chosen in Plasma 6.8.
-The six cursors of stage 8 were drawn frame by frame, with their hotspots,
-and all eighteen themes made from them were loaded by `libXcursor` at
-every size. The RPM was built and its `%check` ran all the tests. The
-project has 13 files of code, about 2,200 lines.
+Besides the tests, the frames were drawn and looked at, `libXcursor`
+loaded every cursor made at every size, Inkscape rendered the SVG frames,
+the cursor made by the stand-in for Capitaine was compared byte for byte
+with a second run, and the three themes were installed and chosen in
+Plasma 6.8. The six cursors of stage 8 were drawn frame by frame, with
+their hotspots, and all eighteen themes made from them were loaded by
+`libXcursor` at every size. The progress cursors and the two hourglasses
+were drawn frame by frame too. The RPM was built and its `%check` ran all
+the tests. The project has 13 files of code, about 2,300 lines.

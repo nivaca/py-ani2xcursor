@@ -89,11 +89,23 @@ repository, and they keep their licenses; any of them can go in
 
 | File in `animated/` | Original                                   | Author                     | License         |
 | :------------------ | :----------------------------------------- | :------------------------- | :-------------- |
+| `hourglass.ani`, `hourglass.progress.ani` | `wait.ani` and `progress.ani` of [Hackneyed](https://gitlab.com/Enthymeme/hackneyed-x11-cursors), tag 0.9.3, built from its sources | Richard Ferreira | MIT-style (X11) |
+| `hourglass-dark.ani`, `hourglass-dark.progress.ani` | the same, built with `DARK_THEME=1` | Richard Ferreira | MIT-style (X11) |
 | `capitaine.ani`     | `.windows/busy.ani` of [Capitaine Cursors](https://github.com/keeferrourke/capitaine-cursors) | Keefer Rourke and others | GNU LGPL 3 or later |
 | `bibata.ani`        | `Busy.ani` of Bibata Modern Classic, Regular ([Bibata_Cursor](https://github.com/ful1e5/Bibata_Cursor), release v2.0.7) | ful1e5 (Abdulkaiz Khatri) | GNU GPL 3 |
 | `macos.ani`         | `Busy.ani` of macOS, Regular ([apple_cursor](https://github.com/ful1e5/apple_cursor), release v2.0.1) | ful1e5 (Abdulkaiz Khatri) | GNU GPL 3 |
 | `clock.ani`         | `Ace cursors/Counters/wait clock.ani` of [AceCursors](https://github.com/AceCentre/AceCursors) | Ace Centre | MIT |
 | `material.ani`      | `cursors/MaterialLoadingDot.ani` of the [MaterialOS cursor theme](https://github.com/materialos/Cursor-Theme) (branch `windows`) | MaterialOS | CC BY-SA 4.0 |
+
+The progress cursors that go with them, as `NAME.progress.ani`, are
+`.windows/working-in-background.ani` of Capitaine and `Work.ani` of Bibata
+and of apple_cursor.
+
+Hackneyed publishes no `.ani` ready made. Its two hourglasses were built
+from its sources with its own makefile (`make wait.ani progress.ani`, and
+again with `DARK_THEME=1`), which needs Inkscape, ImageMagick's MagickWand
+and libpng; the Inkscape wrapper of `tools/bin/` was put in `INKSCAPE`.
+Nothing of Hackneyed's code is copied into this project.
 
 The files of Bibata and apple_cursor have PNG frames, Bibata's in fourteen
 sizes; they are why the script reads PNG frames and several sizes per

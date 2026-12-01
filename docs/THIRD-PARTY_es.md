@@ -88,11 +88,24 @@ conservan sus licencias; cualquiera puede ir en `animated/`.
 
 | Archivo en `animated/` | Original                                | Autor                      | Licencia        |
 | :--------------------- | :-------------------------------------- | :------------------------- | :-------------- |
+| `hourglass.ani`, `hourglass.progress.ani` | `wait.ani` y `progress.ani` de [Hackneyed](https://gitlab.com/Enthymeme/hackneyed-x11-cursors), etiqueta 0.9.3, construidos desde sus fuentes | Richard Ferreira | de tipo MIT (X11) |
+| `hourglass-dark.ani`, `hourglass-dark.progress.ani` | los mismos, construidos con `DARK_THEME=1` | Richard Ferreira | de tipo MIT (X11) |
 | `capitaine.ani`        | `.windows/busy.ani` de [Capitaine Cursors](https://github.com/keeferrourke/capitaine-cursors) | Keefer Rourke y otros | GNU LGPL 3 o posterior |
 | `bibata.ani`           | `Busy.ani` de Bibata Modern Classic, Regular ([Bibata_Cursor](https://github.com/ful1e5/Bibata_Cursor), versión v2.0.7) | ful1e5 (Abdulkaiz Khatri) | GNU GPL 3 |
 | `macos.ani`            | `Busy.ani` de macOS, Regular ([apple_cursor](https://github.com/ful1e5/apple_cursor), versión v2.0.1) | ful1e5 (Abdulkaiz Khatri) | GNU GPL 3 |
 | `clock.ani`            | `Ace cursors/Counters/wait clock.ani` de [AceCursors](https://github.com/AceCentre/AceCursors) | Ace Centre | MIT |
 | `material.ani`         | `cursors/MaterialLoadingDot.ani` del [tema de cursores de MaterialOS](https://github.com/materialos/Cursor-Theme) (rama `windows`) | MaterialOS | CC BY-SA 4.0 |
+
+Los cursores de progreso que los acompañan, como `NAME.progress.ani`, son
+`.windows/working-in-background.ani` de Capitaine y `Work.ani` de Bibata y
+de apple_cursor.
+
+Hackneyed no publica `.ani` hechos. Sus dos relojes de arena se
+construyeron desde sus fuentes con su propio makefile
+(`make wait.ani progress.ani`, y otra vez con `DARK_THEME=1`), que necesita
+Inkscape, MagickWand de ImageMagick y libpng; en `INKSCAPE` se puso el
+envoltorio de Inkscape de `tools/bin/`. No se copió código de Hackneyed en
+este proyecto.
 
 Los archivos de Bibata y de apple_cursor tienen cuadros PNG, los de
 Bibata en catorce tamaños; por ellos el script lee cuadros PNG y varios

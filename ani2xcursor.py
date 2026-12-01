@@ -35,7 +35,7 @@ KDE Plasma uses). For each .ani, every pointer set found in pointers/orig
 gets a copy in pointers/dist, named after the .ani ("Breeze Dark-dinosaur"
 for dinosaur.ani), with that cursor as the busy and progress cursors."""
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 HERE = Path(__file__).resolve().parent
 
@@ -45,6 +45,9 @@ BASE = HERE if (HERE / "animated").is_dir() else Path.cwd()
 
 # Por omisión se leen todos los .ani de esta carpeta
 ANIMATED = BASE / "animated"
+
+# NAME.progress.ani, beside NAME.ani, is the progress cursor of NAME's themes
+PROGRESS_TAG = ".progress"
 
 # Archivo que marca una carpeta como hecha por este script
 MARKER = ".ani2xcursor"
@@ -531,8 +534,9 @@ def rename_index(src: Path, dst: Path, suffix: str) -> str:
     return section["Name"]
 
 
-def make_variant(theme: Path, cursor_file: Path, anim, root: Path, suffix: str) -> Path:
-    """Crea la variante de un juego con un cursor, junto a las demás en root."""
+def make_variant(theme: Path, roles: dict, root: Path, suffix: str) -> Path:
+    """Crea la variante de un juego con un cursor, junto a las demás en root.
+    roles da, por rol (wait, progress), el Xcursor escrito y su animación."""
     # La carpeta sale del nombre del juego (en capitaine es solo «dark»)
     out = root / (folder_name(theme_name(theme / "index.theme")) + suffix)
     if out.exists():
@@ -550,6 +554,7 @@ def make_variant(theme: Path, cursor_file: Path, anim, root: Path, suffix: str) 
     cursors = out / "cursors"
     scalable = out / "cursors_scalable"
     for role, aliases in ROLES.items():
+        cursor_file, anim = roles[role]
         # Rol y alias se rehacen: un alias puede ser un archivo propio
         # (en macOS-Monterey, progress apunta a left_ptr_watch)
         remove(cursors / role)
@@ -646,8 +651,10 @@ def ani_files(paths: list[Path]) -> list[Path]:
     found = []
     for path in paths:
         if path.is_dir():
-            # .ani o .ANI, en orden alfabético
-            found += sorted(p for p in path.iterdir() if p.suffix.lower() == ".ani")
+            # .ani o .ANI, en orden alfabético; los NAME.progress.ani van
+            # con su NAME.ani, no solos
+            found += sorted(p for p in path.iterdir() if p.suffix.lower() == ".ani"
+                            and not p.stem.lower().endswith(PROGRESS_TAG))
         elif path.is_file():
             found.append(path)
         else:
@@ -660,6 +667,16 @@ def find_name(name: str, available: list[Path]) -> Path | None:
     for ani in available:
         if name.lower() in (ani.stem.lower(), ani.name.lower(), folder_name(ani.stem).lower()):
             return ani
+    return None
+
+
+def companion(ani: Path) -> Path | None:
+    """El cursor de progreso de un .ani: NAME.progress.ani a su lado, si hay."""
+    if ani.stem.lower().endswith(PROGRESS_TAG):
+        return None
+    for p in ani.parent.iterdir():
+        if p.suffix.lower() == ".ani" and p.stem.lower() == (ani.stem + PROGRESS_TAG).lower():
+            return p
     return None
 
 
@@ -707,7 +724,8 @@ def describe(ani: Path) -> str:
     first = anim[0][0]
     sizes = sorted({f.width for f in [first, *first.others]})
     total = sum(d for _, d in anim) / 1000
-    return (f"{len(anim)} steps, {total:.1f} s, {'/'.join(map(str, sizes))} px, "
+    extra = ", own progress cursor" if companion(ani) else ""
+    return (f"{len(anim)} steps, {total:.1f} s, {'/'.join(map(str, sizes))} px{extra}, "
             f"themes named ...{suffix_for(ani)}")
 
 
@@ -831,8 +849,27 @@ def main() -> None:
             # El Xcursor se escribe una vez y se copia a cada juego
             cursor_file = Path(tmp) / ani.stem
             write_xcursor(anim, cursor_file)
+            roles = {"wait": (cursor_file, anim), "progress": (cursor_file, anim)}
+
+            # Its own progress cursor, if there is one; else the same for both
+            prog = companion(ani)
+            if prog:
+                try:
+                    prog_anim = read_ani(prog)
+                except SystemExit as err:
+                    print(f"  {prog.name} unreadable, {ani.name} used for progress too: {err}",
+                          file=sys.stderr)
+                    failed += 1
+                else:
+                    prog_file = Path(tmp) / prog.stem
+                    write_xcursor(prog_anim, prog_file)
+                    roles["progress"] = (prog_file, prog_anim)
+                    f = prog_anim[0][0]
+                    print(f"  progress: {prog.name}: {len(prog_anim)} steps, "
+                          f"{f.width}x{f.height}, hotspot {f.xhot},{f.yhot}")
+
             for theme in themes:
-                out = make_variant(theme, cursor_file, anim, root, suffix)
+                out = make_variant(theme, roles, root, suffix)
                 # Two sets with the same name would overwrite each other
                 if out in made:
                     sys.exit(f"Two pointer sets are both named {out.name}; rename one.")

@@ -93,6 +93,40 @@ class Variants(unittest.TestCase):
         # El original no se toca
         self.assertEqual((self.orig / "one/Plain/cursors/wait").read_bytes(), b"old")
 
+    def test_progress_companion(self):
+        anis = self.tmp / "animated"
+        anis.mkdir()
+        make_ani(anis / "busy.ani", colors=(1,))
+        make_ani(anis / "busy.progress.ani", colors=(9,), hot=(0, 0))
+        make_ani(anis / "plain.ani", colors=(4,))
+        env = dict(os.environ, HOME=str(self.home))
+        run = lambda *a: subprocess.run([sys.executable, ROOT / "ani2xcursor.py", *a,
+                                         "--animated", anis, "--orig", self.orig,
+                                         "--dist", self.dist], env=env,
+                                        capture_output=True, text=True)
+        # La compañera no es un cursor aparte
+        out = run("--list").stdout
+        self.assertNotIn("busy.progress", out)
+        self.assertIn("own progress cursor", out.splitlines()[0])
+        r = run()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(sorted(p.name for p in self.dist.iterdir()),
+                         ["Plain_Set-busy", "Plain_Set-plain", "Svg-Set-busy", "Svg-Set-plain"])
+        busy = self.dist / "Plain_Set-busy/cursors"
+        self.assertNotEqual((busy / "wait").read_bytes(), (busy / "progress").read_bytes())
+        plain = self.dist / "Plain_Set-plain/cursors"
+        self.assertEqual((plain / "wait").read_bytes(), (plain / "progress").read_bytes())
+        # The SVG progress frames come from the companion (hotspot 0,0)
+        meta = (self.dist / "Svg-Set-busy/cursors_scalable/progress/metadata.json").read_text()
+        self.assertIn('"hotspot_x": 0', meta)
+
+        # A damaged companion: the busy cursor serves for both, and it ends in error
+        (anis / "busy.progress.ani").write_bytes(b"RIFF\0\0\0\0WAVE")
+        r = run("busy")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("used for progress too", r.stderr)
+        self.assertEqual((busy / "wait").read_bytes(), (busy / "progress").read_bytes())
+
     def test_rerun_and_foreign_folder(self):
         self.run_script()
         self.run_script()

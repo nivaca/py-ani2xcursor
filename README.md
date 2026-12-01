@@ -127,6 +127,23 @@ Then choose a theme in System Settings → Appearance → Cursors, or with
 `plasma-apply-cursortheme Breeze_Dark-dinosaur`. Launching a program shows
 the cursor.
 
+### A progress cursor of its own
+
+By default the same cursor serves as the busy cursor and as the progress
+cursor (a program that is starting, or working while it can still be
+used). Many sets have a separate one for progress, usually an arrow with
+something turning next to it. Put it next to the other, as
+`NAME.progress.ani`: the themes of `NAME` take `NAME.ani` as the busy
+cursor and `NAME.progress.ani` as the progress cursor.
+
+```
+animated/hourglass.ani            busy: the hourglass alone
+animated/hourglass.progress.ani   progress: an arrow with the hourglass
+```
+
+`--list` shows "own progress cursor" for these, and a `.progress.ani` is
+never converted as a cursor of its own.
+
 The name added to the themes is the name of the `.ani` file, with spaces
 turned into `_`: `Busy Cat.ani` gives "Breeze Dark-Busy_Cat". Renaming the
 file changes it; two files that would give the same name are refused. A
