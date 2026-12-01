@@ -16,6 +16,9 @@ Cambios
   `docs/THIRD-PARTY_es.md`, incluyen ahora el reloj de arena de Hackneyed
   (construido desde sus fuentes) y los cursores de progreso de Bibata,
   apple_cursor y Capitaine.
+- Los README tienen una sección de ejemplos: ver los cursores, usar uno o
+  varios, dejar algunos fuera, el menú, un cursor de otra carpeta, un
+  cursor de progreso propio, probar sin instalar y desinstalar.
 - Al hacer una versión, se activan antes las versiones (releases) del
   repositorio de Codeberg, que vienen desactivadas en uno creado por la API.
 

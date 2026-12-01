@@ -15,7 +15,8 @@ tema cuyo nombre termina con el nombre del `.ani`: con `dinosaur.ani`,
 «Breeze Dark» pasa a ser «Breeze Dark-dinosaur». En esa copia, el cursor de
 espera (`wait`) y el de un programa que está arrancando (`progress`) pasan
 a ser el cursor animado. Los demás cursores quedan como estaban, y los
-temas originales no se tocan.
+temas originales no se tocan. Las órdenes de uso corriente están en
+[Ejemplos](#ejemplos).
 
 El cursor se escribe dos veces:
 
@@ -175,6 +176,87 @@ La orden es entonces `ani2xcursor`, y trabaja con las carpetas `animated/`
 y `pointers/` de la carpeta actual (en una copia del código, usa las que
 están junto al script). Todos los archivos de una versión van firmados,
 con `SHA256SUMS`; ver [packaging/RELEASING.md](packaging/RELEASING.md).
+
+Ejemplos
+--------
+
+Todos se corren en la carpeta del proyecto, con los cursores en
+`animated/` y los temas en `pointers/orig/`. Con el RPM instalado, se
+escribe `ani2xcursor` en lugar de `python3 ani2xcursor.py`.
+
+**Ver qué cursores hay**
+
+```
+$ python3 ani2xcursor.py --list
+dinosaur   6 steps, 0.8 s, 32 px, themes named ...-dinosaur
+hourglass  16 steps, 0.7 s, 32/48/64 px, own progress cursor, themes named ...-hourglass
+```
+
+**Usar el reloj de arena en todos los temas, y elegir uno de ellos**
+
+```
+$ python3 ani2xcursor.py hourglass --install
+hourglass.ani: 16 steps, 64x64, hotspot 31,31
+  progress: hourglass.progress.ani: 16 steps, 64x64, hotspot 3,3
+dist/Breeze_Dark-hourglass  (Breeze Dark-hourglass)
+  installed in ~/.local/share/icons/Breeze_Dark-hourglass
+  linked from ~/.icons/Breeze_Dark-hourglass
+...
+$ plasma-apply-cursortheme Breeze_Dark-hourglass
+```
+
+Al abrir un programa, mientras arranca, el puntero es una flecha con el
+reloj de arena; mientras una ventana está ocupada, el reloj solo.
+
+**Convertir todos los cursores menos dos**
+
+```
+python3 ani2xcursor.py -x clock -x material --install
+```
+
+**Elegirlos en un menú**
+
+```
+$ python3 ani2xcursor.py --choose --install
+  1. bibata  (54 steps, 1.8 s, 32/48/64/96 px, own progress cursor, themes named ...-bibata)
+  2. dinosaur  (6 steps, 0.8 s, 32 px, themes named ...-dinosaur)
+  3. hourglass  (16 steps, 0.7 s, 32/48/64 px, own progress cursor, themes named ...-hourglass)
+Cursors to convert (numbers, ranges like 2-4, names, or all): 2 3
+```
+
+**Usar un cursor de otra carpeta**
+
+```
+python3 ani2xcursor.py ~/Downloads/"Busy Cat.ani" --install
+```
+
+Los temas llevan el nombre del archivo: «Breeze Dark-Busy_Cat», etc.
+
+**Darle a un cursor su propio cursor de progreso**
+
+```
+cp ~/Downloads/working.ani animated/dinosaur.progress.ani
+python3 ani2xcursor.py dinosaur --install
+```
+
+**Probar sin instalar nada**
+
+```
+python3 ani2xcursor.py dinosaur --dist /tmp/prueba
+```
+
+Los temas nuevos solo se escriben en `/tmp/prueba/`.
+
+**Quitar los temas de un cursor, o todos**
+
+```
+python3 ani2xcursor.py --uninstall hourglass
+python3 ani2xcursor.py --uninstall
+plasma-apply-cursortheme breeze_cursors
+```
+
+La última línea vuelve al cursor propio de Plasma, si el tema quitado era
+el que estaba en uso.
 
 Pruebas
 -------

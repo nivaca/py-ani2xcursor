@@ -15,6 +15,9 @@ Changelog
 - The free cursors known to work, in `docs/THIRD-PARTY.md`, now include the
   hourglass of Hackneyed (built from its sources) and the progress cursors
   of Bibata, apple_cursor and Capitaine.
+- The READMEs have a section of examples: listing the cursors, using one
+  or several, leaving some out, the menu, a cursor from another folder, a
+  progress cursor of its own, trying without installing, and uninstalling.
 - Making a release turns on the releases of the Codeberg repository first,
   which are off in a repository created through the API.
 
