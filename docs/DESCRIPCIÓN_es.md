@@ -191,4 +191,7 @@ temas instalados quedan en `~/.local/share/icons`, con un enlace en
 Apariencia → Cursores. Los `.ani` no están en el repositorio, porque los
 derechos de casi todos, el dinosaurio entre ellos, son de Microsoft.
 
+Los README traen una sección de ejemplos con las órdenes de uso corriente
+y lo que imprimen.
+
 Contacto: nicolasvaughan@proton.me

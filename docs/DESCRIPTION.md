@@ -243,6 +243,10 @@ fault; they are different, only uncompressed bitmaps of the same number of
 frames and sizes. The hourglass turns fast and stops a quarter of a second
 on its fifth frame, as Hackneyed wants; the script keeps those times.
 
+Last, the READMEs got a section of examples, the commands of every day
+with what they print. I ran each of them in a home folder made for it
+before writing it down, so the output shown is the real one.
+
 Testing
 -------
 
