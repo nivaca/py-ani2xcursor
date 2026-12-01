@@ -114,8 +114,16 @@ def upload(repo: str, tag: str, files: list[Path]) -> None:
         print(f"  {path.name}")
 
 
+def enable_releases(repo: str) -> None:
+    """Turn on the releases of REPO: a repository made through the API has
+    them off, and then every call about releases answers 404."""
+    if not call("GET", f"/repos/{repo}").get("has_releases"):
+        call("PATCH", f"/repos/{repo}", json.dumps({"has_releases": True}).encode())
+
+
 def create(repo: str, tag: str, title: str, notes: str, files: list[Path]) -> None:
     """The release of TAG (the tag must be on Codeberg already), with TITLE, NOTES and FILES."""
+    enable_releases(repo)
     if release(repo, tag) is None:
         call("POST", f"/repos/{repo}/releases",
              json.dumps({"tag_name": tag, "name": title, "body": notes, "draft": False,
