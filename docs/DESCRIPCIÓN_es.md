@@ -24,8 +24,9 @@ El programa es un script, `ani2xcursor.py`, con tres partes. La primera
 lee cada `.ani` de la carpeta `animated/` (o los archivos y carpetas que se
 le den): un archivo RIFF con una cabecera (`anih`), listas opcionales
 de tiempos (`rate`) y de orden (`seq `), y los cuadros, cada uno un `.cur`
-completo cuyo mapa de bits (1, 4, 8, 24 o 32 bits, con paleta y máscara
-AND) se decodifica a mano. El resultado es una lista de pasos, cada uno
+completo. Sus imágenes, mapas de bits (1, 4, 8, 24 o 32 bits, con paleta y
+máscara AND) o PNG, se decodifican a mano, y un cuadro conserva todos los
+tamaños que traiga. El resultado es una lista de pasos, cada uno
 con su cuadro en ARGB y su retardo en milisegundos.
 
 La segunda escribe el cursor en dos formatos. El Xcursor, el formato
@@ -50,7 +51,20 @@ Capitaine Cursors desde sus fuentes, `xcursorgen.py` reemplaza a
 
 El script está escrito en Python 3.14 y solo usa la biblioteca estándar;
 `tools/xcursorgen.py` usa Pillow para leer los PNG. El proyecto tiene 9
-archivos de código y unas 1050 líneas.
+archivos de código y unas 1300 líneas.
+
+### Cuadros PNG y varios tamaños
+
+Los `.ani` nuevos guardan cada cuadro como PNG, a veces en muchos tamaños
+(Bibata trae catorce, de 16 a 96 píxeles). El script los decodifica con
+`zlib` y los cinco filtros del formato. Cada tamaño del cursor sale de la
+imagen más cercana: si es más grande se reduce promediando, con el color
+ponderado por el alfa, y si es más pequeña se agranda por vecino más
+cercano. Un cuadro suave (alfa parcial o demasiados tramos) va dentro del
+SVG como PNG incrustado, y el tamaño nominal de un cuadro SVG es tres
+cuartos de su ancho. El punto activo se lee siempre en píxeles de la
+imagen, aunque el ancho declarado sea otro (apple_cursor declara 65 para
+imágenes de 96).
 
 ### Varios cursores
 
@@ -100,11 +114,13 @@ el activo.
 
 ## Validación
 
-Hay 13 pruebas en dos archivos, que `tools/test.py` corre en paralelo, cada
+Hay 17 pruebas en dos archivos, que `tools/test.py` corre en paralelo, cada
 archivo en un proceso propio. No usan el dinosaurio: hacen sus propios
 `.ani` de 4 bits. Comprueban la lectura del `.ani` (cuadros, punto activo,
 tiempos, `seq ` y `rate`, paleta, máscara, píxeles invertidos y un archivo
-que no es `.ani`), el Xcursor en cada tamaño, el alfa premultiplicado, los
+que no es `.ani`), los cuadros PNG con cada filtro y con paleta, los
+cuadros de varios tamaños y la elección entre ellos, la reducción por
+promedio, el Xcursor en cada tamaño, el alfa premultiplicado, los
 cuadros SVG y su `metadata.json`, y el sustituto de `xcursorgen`. Sobre
 temas pequeños hechos en la prueba revisan las copias y sus nombres con
 traducciones, los roles y alias, un rol que era un enlace, los cursores
@@ -115,7 +131,11 @@ hecha para la prueba.
 
 Aparte de las pruebas, los cuadros se dibujaron y revisaron a ojo,
 `libXcursor` cargó cada cursor en cada tamaño, Inkscape dibujó los cuadros
-SVG, y los tres temas se instalaron y se eligieron en Plasma 6.8.
+SVG, y los tres temas se instalaron y se eligieron en Plasma 6.8. Seis
+cursores (el dinosaurio y cinco libres: Capitaine, Bibata, apple_cursor,
+AceCursors y MaterialOS) se dibujaron cuadro por cuadro con su punto
+activo, y `libXcursor` cargó en cada tamaño los dieciocho temas hechos con
+ellos.
 
 ## Plataforma
 

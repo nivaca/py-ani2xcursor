@@ -13,6 +13,7 @@ Solo usa la biblioteca estándar.
 """
 
 import argparse
+import base64
 import configparser
 import json
 import re
@@ -20,7 +21,8 @@ import shutil
 import struct
 import sys
 import tempfile
-from dataclasses import dataclass
+import zlib
+from dataclasses import dataclass, field
 from pathlib import Path
 
 if sys.version_info < (3, 14):
@@ -50,11 +52,14 @@ ICONS = Path.home() / ".local/share/icons"
 # so each installed set also gets a link there
 LEGACY = Path.home() / ".icons"
 
-# Tamaño nominal -> factor de escala, como en Breeze (24 = imagen de 32 px)
-SIZES = {24: 1.0, 36: 1.5, 48: 2.0}
+# Tamaño nominal -> ancho de la imagen, como en Breeze (24 = imagen de 32 px)
+SIZES = {24: 32, 36: 48, 48: 64}
 
-# Nominal size of the SVG frames: drawn at 32 px for size 24, as Breeze does
-SVG_NOMINAL = 24
+# SVG frames get nominal size 3/4 of their width (32 px -> 24, as in Breeze)
+SVG_NOMINAL_RATIO = 3 / 4
+
+# Más tramos que esto: el cuadro no es dibujo de píxeles y va como PNG
+SVG_MAX_RECTS = 1500
 
 # Cursor roles and the aliases that must point to them
 ROLES = {
@@ -79,6 +84,8 @@ class Frame:
     xhot: int
     yhot: int
     pixels: list[int]
+    # Other sizes of the same frame, if the .cur has several
+    others: list["Frame"] = field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -166,23 +173,103 @@ def decode_dib(dib: bytes, xhot: int, yhot: int) -> Frame:
     return Frame(width, height, xhot, yhot, pixels)
 
 
+def paeth(a: int, b: int, c: int) -> int:
+    """Predictor Paeth del filtro 4 de PNG."""
+    p = a + b - c
+    pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+    if pa <= pb and pa <= pc:
+        return a
+    return b if pb <= pc else c
+
+
+def decode_png(png: bytes, xhot: int, yhot: int) -> Frame:
+    """Decode a PNG frame (8 bits, not interlaced), as newer .ani files have."""
+    pos = 8
+    idat = b""
+    palette: list[int] = []
+    trns = b""
+    while pos < len(png):
+        (size,) = struct.unpack_from(">I", png, pos)
+        cid = png[pos + 4 : pos + 8]
+        body = png[pos + 8 : pos + 8 + size]
+        if cid == b"IHDR":
+            width, height, depth, ctype, _c, _f, interlace = struct.unpack(">IIBBBBB", body)
+        elif cid == b"PLTE":
+            palette = [(body[i] << 16) | (body[i + 1] << 8) | body[i + 2]
+                       for i in range(0, len(body), 3)]
+        elif cid == b"tRNS":
+            trns = body
+        elif cid == b"IDAT":
+            idat += body
+        pos += 12 + size
+    if depth != 8 or interlace:
+        sys.exit(f"PNG frame with {depth}-bit depth or interlace is not supported.")
+
+    # Bytes por píxel según el tipo de color
+    bpp = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ctype]
+    stride = width * bpp
+    raw = zlib.decompress(idat)
+    prev = bytearray(stride)
+    pixels = []
+    for y in range(height):
+        start = y * (stride + 1)
+        kind = raw[start]
+        line = bytearray(raw[start + 1 : start + 1 + stride])
+        # Se deshace el filtro de la fila
+        for i in range(stride):
+            left = line[i - bpp] if i >= bpp else 0
+            if kind == 1:
+                line[i] = (line[i] + left) & 255
+            elif kind == 2:
+                line[i] = (line[i] + prev[i]) & 255
+            elif kind == 3:
+                line[i] = (line[i] + ((left + prev[i]) >> 1)) & 255
+            elif kind == 4:
+                up_left = prev[i - bpp] if i >= bpp else 0
+                line[i] = (line[i] + paeth(left, prev[i], up_left)) & 255
+        for x in range(width):
+            px = line[x * bpp : x * bpp + bpp]
+            if ctype == 6:
+                r, g, b, a = px
+            elif ctype == 2:
+                (r, g, b), a = px, 255
+            elif ctype == 4:
+                r = g = b = px[0]
+                a = px[1]
+            elif ctype == 0:
+                r = g = b = px[0]
+                a = 255
+            else:
+                # Palette, with alpha from tRNS when present
+                c = palette[px[0]]
+                r, g, b = c >> 16, (c >> 8) & 255, c & 255
+                a = trns[px[0]] if px[0] < len(trns) else 255
+            pixels.append((a << 24) | (r << 16) | (g << 8) | b)
+        prev = line
+    return Frame(width, height, xhot, yhot, pixels)
+
+
 def decode_icon(data: bytes) -> Frame:
-    """Lee un archivo ICO/CUR y devuelve su imagen más grande."""
+    """Lee un archivo ICO/CUR: la imagen más grande, con las demás en others."""
     _reserved, kind, count = struct.unpack_from("<HHH", data)
-    best = None
+    frames = []
     for i in range(count):
-        w, h, _c, _r, hx, hy, size, offset = struct.unpack_from("<BBBBHHII", data, 6 + 16 * i)
-        w, h = w or 256, h or 256
-        if best is None or w * h > best[0] * best[1]:
-            best = (w, h, hx, hy, size, offset)
-    w, h, hx, hy, size, offset = best
-    # En un .ico (tipo 1) esos campos no son el punto activo
-    if kind != 2:
-        hx = hy = 0
-    payload = data[offset : offset + size]
-    if payload.startswith(b"\x89PNG"):
-        sys.exit("PNG frames inside the .ani are not supported.")
-    return decode_dib(payload, hx, hy)
+        _w, _h, _c, _r, hx, hy, size, offset = struct.unpack_from("<BBBBHHII", data, 6 + 16 * i)
+        # En un .ico (tipo 1) esos campos no son el punto activo
+        if kind != 2:
+            hx = hy = 0
+        payload = data[offset : offset + size]
+        if payload.startswith(b"\x89PNG"):
+            frame = decode_png(payload, hx, hy)
+        else:
+            frame = decode_dib(payload, hx, hy)
+        # The declared width may differ from the image's (apple_cursor says 65
+        # for 96 px); the hotspot is in pixels of the image all the same
+        frames.append(frame)
+    frames.sort(key=lambda f: f.width)
+    largest = frames[-1]
+    largest.others = frames[:-1]
+    return largest
 
 
 def read_ani(path: Path) -> list[tuple[Frame, int]]:
@@ -223,14 +310,58 @@ def read_ani(path: Path) -> list[tuple[Frame, int]]:
 # ---------------------------------------------------------------------------
 
 
-def scale(frame: Frame, factor: float) -> Frame:
-    """Scale by nearest neighbour, to keep the pixel-art look."""
-    w, h = round(frame.width * factor), round(frame.height * factor)
-    pixels = [
-        frame.pixels[int(y / factor) * frame.width + int(x / factor)]
-        for y in range(h)
-        for x in range(w)
-    ]
+def pick(frame: Frame, target: int) -> Frame:
+    """La imagen del cuadro más adecuada para target píxeles: la menor que
+    no sea más chica, o la mayor de todas."""
+    sizes = sorted([frame, *frame.others], key=lambda f: f.width)
+    for f in sizes:
+        if f.width >= target:
+            return f
+    return sizes[-1]
+
+
+def shrink(frame: Frame, w: int, h: int) -> list[int]:
+    """Reduce by averaging the source pixels under each target pixel (with
+    premultiplied colour, so transparent pixels leave no dark fringe)."""
+    fx, fy = frame.width / w, frame.height / h
+    out = []
+    for y in range(h):
+        y0, y1 = int(y * fy), max(int(y * fy) + 1, int((y + 1) * fy))
+        for x in range(w):
+            x0, x1 = int(x * fx), max(int(x * fx) + 1, int((x + 1) * fx))
+            ta = tr = tg = tb = n = 0
+            for sy in range(y0, y1):
+                row = sy * frame.width
+                for sx in range(x0, x1):
+                    p = frame.pixels[row + sx]
+                    a = p >> 24
+                    ta += a
+                    tr += ((p >> 16) & 255) * a
+                    tg += ((p >> 8) & 255) * a
+                    tb += (p & 255) * a
+                    n += 1
+            if ta == 0:
+                out.append(0)
+                continue
+            out.append(((ta // n) << 24) | ((tr // ta) << 16) | ((tg // ta) << 8) | (tb // ta))
+    return out
+
+
+def scale(frame: Frame, target: int) -> Frame:
+    """Lleva el cuadro a target píxeles de ancho. Para agrandar, vecino más
+    cercano (el dibujo de píxeles sigue nítido); para achicar, promedio."""
+    factor = target / frame.width
+    if factor == 1:
+        return frame
+    w, h = target, round(frame.height * factor)
+    if factor > 1:
+        pixels = [
+            frame.pixels[int(y / factor) * frame.width + int(x / factor)]
+            for y in range(h)
+            for x in range(w)
+        ]
+    else:
+        pixels = shrink(frame, w, h)
     hx = min(w - 1, int(frame.xhot * factor))
     hy = min(h - 1, int(frame.yhot * factor))
     return Frame(w, h, hx, hy, pixels)
@@ -250,9 +381,9 @@ def premultiply(argb: int) -> int:
 def write_xcursor(anim: list[tuple[Frame, int]], out: Path) -> None:
     """Write every step at every nominal size into one Xcursor file."""
     images = []
-    for nominal, factor in SIZES.items():
+    for nominal, target in SIZES.items():
         for frame, delay in anim:
-            f = scale(frame, factor)
+            f = scale(pick(frame, target), target)
             body = struct.pack(
                 "<9I", 36, 0xFFFD0002, nominal, 1, f.width, f.height, f.xhot, f.yhot, delay
             )
@@ -271,8 +402,25 @@ def write_xcursor(anim: list[tuple[Frame, int]], out: Path) -> None:
     out.write_bytes(blob)
 
 
+def encode_png(frame: Frame) -> bytes:
+    """Un PNG RGBA mínimo del cuadro (sin filtros), para incrustarlo."""
+    def chunk(cid: bytes, body: bytes) -> bytes:
+        return (struct.pack(">I", len(body)) + cid + body
+                + struct.pack(">I", zlib.crc32(cid + body)))
+
+    rows = b""
+    for y in range(frame.height):
+        rows += b"\0" + b"".join(
+            struct.pack(">I", ((p & 0xFFFFFF) << 8) | (p >> 24))
+            for p in frame.pixels[y * frame.width : (y + 1) * frame.width])
+    ihdr = struct.pack(">IIBBBBB", frame.width, frame.height, 8, 6, 0, 0, 0)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
+            + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
+
+
 def frame_svg(frame: Frame) -> str:
-    """Un cuadro como SVG: un rectángulo por cada tramo de píxeles iguales."""
+    """Un cuadro como SVG: un rectángulo por cada tramo de píxeles iguales,
+    o, si el dibujo es suave (alfa parcial, muchos tramos), el PNG dentro."""
     w, h = frame.width, frame.height
     rects = []
     for y in range(h):
@@ -289,6 +437,15 @@ def frame_svg(frame: Frame) -> str:
                 rects.append(f'<rect x="{x}" y="{y}" width="{run}" height="1" '
                              f'fill="#{p & 0xFFFFFF:06x}"{opacity}/>')
             x += run
+    smooth = any(0 < (p >> 24) < 255 for p in frame.pixels)
+    if smooth or len(rects) > SVG_MAX_RECTS:
+        # Embedded image: Plasma scales it smoothly, which suits these frames
+        data = base64.b64encode(encode_png(frame)).decode("ascii")
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" '
+                f'xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" '
+                f'viewBox="0 0 {w} {h}">\n'
+                f'<image width="{w}" height="{h}" '
+                f'xlink:href="data:image/png;base64,{data}"/>\n</svg>\n')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
             f'viewBox="0 0 {w} {h}" shape-rendering="crispEdges">\n'
             + "\n".join(rects) + "\n</svg>\n")
@@ -306,7 +463,7 @@ def write_svg_cursor(anim: list[tuple[Frame, int]], out: Path, name: str) -> Non
             "delay": delay,
             "hotspot_x": frame.xhot,
             "hotspot_y": frame.yhot,
-            "nominal_size": SVG_NOMINAL,
+            "nominal_size": round(frame.width * SVG_NOMINAL_RATIO),
         })
     (out / "metadata.json").write_text(json.dumps(meta, indent=4) + "\n", encoding="utf-8")
 

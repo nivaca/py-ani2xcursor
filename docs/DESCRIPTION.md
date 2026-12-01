@@ -7,7 +7,7 @@ progress cursors, into copies of existing pointer themes, named after the
 cursor. Nicolas Vaughan made it on 1 December 2026, in one day. It began
 with a single cursor, the walking dinosaur of the old Windows themes,
 which I wanted to see again on my own desktop, and was first called
-py-ani2xcursor-dino. Here I explain how it was made, in seven stages.
+py-ani2xcursor-dino. Here I explain how it was made, in eight stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The script uses only the standard library of Python; the helper
@@ -157,15 +157,48 @@ them. The converted cursor is no longer left next to the `.ani`, but in a
 temporary folder. The cursors made from the dinosaur are the same, byte
 for byte, as before; only the names changed.
 
+8. Free cursors, and PNG frames
+-------------------------------
+
+To try it with other waiting cursors I looked for ones under free
+licences, since the old Windows ones are not: the busy cursors of
+Capitaine, of Bibata and of apple_cursor, a clock of AceCursors and a
+loading dot of MaterialOS. A free hourglass I did not find ready; the one
+of the Hackneyed theme exists only as sources.
+
+Bibata and apple_cursor were the test that mattered, because their `.ani`
+files are of the newer kind: each frame is a PNG image, and Bibata keeps
+fourteen sizes of every frame, from 16 to 96 pixels. The script stopped
+at the first PNG. It now decodes them itself, with `zlib` and the five
+filters of the format, so that it still needs nothing beyond Python. Each
+frame keeps all its sizes, and every size of the cursor is made from the
+closest one: for Bibata, the images of 32, 48 and 64 pixels are used as
+they are. A larger image is reduced by averaging its pixels, with the
+colour weighted by the alpha so that the edges get no dark fringe, and a
+smaller one is still enlarged by nearest neighbour, as the dinosaur needs.
+A smooth frame would make thousands of rectangles in the SVG, so a frame
+with partial transparency, or with too many runs, goes into the SVG as an
+embedded PNG; and the nominal size of an SVG frame is now three quarters
+of its width, the rule of Breeze, so a frame of 96 pixels gets 72.
+
+One mistake came from reading the format too cleverly. apple_cursor
+declares a width of 65 pixels for images of 96, and I took the hotspot to
+be in those 65 pixels and scaled it to 96, which put it at 47,47. Drawing
+the frames showed the spinner in the upper left part of the image, around
+32,32: the hotspot was right as it was, and the declared width means
+nothing. It is now read in pixels of the image, always.
+
 Testing
 -------
 
-There are 13 tests, in two files, run in parallel by `tools/test.py`, each
+There are 17 tests, in two files, run in parallel by `tools/test.py`, each
 file in a process of its own. They check the reading of the `.ani` (frames,
 hotspot, times, `seq ` and `rate`, palette, mask and inverted pixels, and a
-file that is not an `.ani`), the Xcursor written at each size, the
-premultiplied alpha, the SVG frames and their `metadata.json`, and the
-stand-in for `xcursorgen`. The rest is tested on small themes made in the
+file that is not an `.ani`), PNG frames with every filter and with a
+palette, frames with several sizes and the choice among them, the
+reduction by averaging, the Xcursor written at each size, the
+premultiplied alpha, the SVG frames (as rectangles and as embedded PNG)
+and their `metadata.json`, and the stand-in for `xcursorgen`. The rest is tested on small themes made in the
 test: the copies and their names with translations, the roles and aliases,
 a role that was a link, the scalable cursors, a theme with only sources,
 running twice, a foreign folder that must not be removed, a folder of
@@ -176,4 +209,6 @@ Besides the tests, the frames were drawn and looked at, `libXcursor` loaded
 every cursor made at every size, Inkscape rendered the SVG frames, the
 cursor made by the stand-in for Capitaine was compared byte for byte with a
 second run, and the three themes were installed and chosen in Plasma 6.8.
-The project has 9 files of code, about 1,050 lines.
+The six cursors of stage 8 were drawn frame by frame, with their hotspots,
+and all eighteen themes made from them were loaded by `libXcursor` at
+every size. The project has 9 files of code, about 1,300 lines.

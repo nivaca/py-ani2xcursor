@@ -81,3 +81,63 @@ def read_xcursor(path: Path) -> list[dict]:
         images.append(dict(nominal=nominal, width=w, height=h, xhot=xhot,
                            yhot=yhot, delay=delay, pixels=pixels))
     return images
+
+
+def png_bytes(w: int, h: int, pixels: list[tuple[int, int, int, int]], palette=False) -> bytes:
+    """Un PNG de prueba: RGBA con un filtro distinto en cada fila (0 a 4),
+    o con paleta y tRNS."""
+    import zlib
+
+    def chunk(cid, body):
+        return struct.pack(">I", len(body)) + cid + body + struct.pack(">I", zlib.crc32(cid + body))
+
+    def paeth(a, b, c):
+        p = a + b - c
+        pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+        return a if pa <= pb and pa <= pc else (b if pb <= pc else c)
+
+    if palette:
+        colors = sorted(set(pixels))
+        rows = [bytes(colors.index(p) for p in pixels[y * w:(y + 1) * w]) for y in range(h)]
+        bpp, ctype = 1, 3
+    else:
+        rows = [bytes(v for p in pixels[y * w:(y + 1) * w] for v in p) for y in range(h)]
+        bpp, ctype = 4, 6
+    raw = b""
+    prev = bytes(len(rows[0]))
+    for y, row in enumerate(rows):
+        kind = 0 if palette else y % 5
+        out = bytearray()
+        for i, v in enumerate(row):
+            left = row[i - bpp] if i >= bpp else 0
+            up_left = prev[i - bpp] if i >= bpp else 0
+            pred = (0, left, prev[i], (left + prev[i]) >> 1, paeth(left, prev[i], up_left))[kind]
+            out.append((v - pred) & 255)
+        raw += bytes([kind]) + bytes(out)
+        prev = row
+    body = chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, ctype, 0, 0, 0))
+    if palette:
+        body += chunk(b"PLTE", b"".join(bytes(c[:3]) for c in colors))
+        body += chunk(b"tRNS", bytes(c[3] for c in colors))
+    body += chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+    return b"\x89PNG\r\n\x1a\n" + body
+
+
+def cur_png(images: list[tuple[bytes, int, tuple[int, int]]]) -> bytes:
+    """Un .cur con varias imágenes PNG: (png, ancho declarado, punto activo)."""
+    head = struct.pack("<HHH", 0, 2, len(images))
+    offset = 6 + 16 * len(images)
+    entries, data = b"", b""
+    for png, w, hot in images:
+        entries += struct.pack("<BBBBHHII", w % 256, w % 256, 0, 0, hot[0], hot[1], len(png), offset)
+        offset += len(png)
+        data += png
+    return head + entries + data
+
+
+def make_ani_frames(path: Path, frames: list[bytes], jiffies=2) -> None:
+    """Escribe un .ani con los cuadros dados (archivos .cur completos)."""
+    anih = struct.pack("<9I", 36, len(frames), len(frames), 0, 0, 0, 0, jiffies, 1)
+    fram = b"fram" + b"".join(chunk(b"icon", f) for f in frames)
+    body = b"ACON" + chunk(b"anih", anih) + chunk(b"LIST", fram)
+    path.write_bytes(b"RIFF" + struct.pack("<I", len(body)) + body)

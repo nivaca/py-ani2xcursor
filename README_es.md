@@ -23,16 +23,25 @@ El cursor se escribe dos veces:
   tamaños que usa Breeze (24, 36 y 48, con imágenes de 32, 48 y 64
   píxeles), escalado sin suavizar para que el dibujo de píxeles siga nítido;
 - como cuadros SVG con su `metadata.json`, los cursores escalables de
-  Plasma 6, cuando el tema los tiene (`cursors_scalable/`). Cada píxel es
-  un cuadrado, así que el cursor se ve nítido a cualquier tamaño.
+  Plasma 6, cuando el tema los tiene (`cursors_scalable/`). En el dibujo de
+  píxeles cada píxel es un cuadrado, así que el cursor se ve nítido a
+  cualquier tamaño; un dibujo suave va dentro del SVG como imagen PNG.
 
 El orden de los cuadros, el tiempo de cada uno y el punto que hace clic
-(el punto activo) salen del `.ani`.
+(el punto activo) salen del `.ani`. Se leen los dos tipos de `.ani`: los
+viejos, con mapas de bits pequeños, y los nuevos, cuyos cuadros son
+imágenes PNG, a menudo en varios tamaños. Cuando un cuadro trae varios
+tamaños, cada tamaño del cursor sale del más cercano; una imagen más
+grande se reduce promediando, para que un dibujo suave siga suave, y una
+más pequeña se agranda sin suavizar, para que el dibujo de píxeles siga
+nítido.
 
 Ningún `.ani` está en este repositorio. Los derechos de casi todos los
 viejos cursores animados, el dinosaurio entre ellos, son de Microsoft, y
 por tanto también los de los temas hechos con ellos; hay que poner copias
-propias de los archivos en `animated/`.
+propias de los archivos en `animated/`. En
+[docs/THIRD-PARTY_es.md](docs/THIRD-PARTY_es.md) hay una lista de cursores
+animados libres que funcionan bien con él.
 
 Requisitos
 ----------

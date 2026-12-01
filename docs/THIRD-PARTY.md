@@ -79,3 +79,24 @@ Pillow
 - License: MIT-CMU.
 - Use: `tools/xcursorgen.py` and its test read PNG images with it. The main
   script does not need it.
+
+Free animated cursors
+---------------------
+
+These `.ani` files were used to test the script. They are not part of the
+repository, and they keep their licenses; any of them can go in
+`animated/`.
+
+| File in `animated/` | Original                                   | Author                     | License         |
+| :------------------ | :----------------------------------------- | :------------------------- | :-------------- |
+| `capitaine.ani`     | `.windows/busy.ani` of [Capitaine Cursors](https://github.com/keeferrourke/capitaine-cursors) | Keefer Rourke and others | GNU LGPL 3 or later |
+| `bibata.ani`        | `Busy.ani` of Bibata Modern Classic, Regular ([Bibata_Cursor](https://github.com/ful1e5/Bibata_Cursor), release v2.0.7) | ful1e5 (Abdulkaiz Khatri) | GNU GPL 3 |
+| `macos.ani`         | `Busy.ani` of macOS, Regular ([apple_cursor](https://github.com/ful1e5/apple_cursor), release v2.0.1) | ful1e5 (Abdulkaiz Khatri) | GNU GPL 3 |
+| `clock.ani`         | `Ace cursors/Counters/wait clock.ani` of [AceCursors](https://github.com/AceCentre/AceCursors) | Ace Centre | MIT |
+| `material.ani`      | `cursors/MaterialLoadingDot.ani` of the [MaterialOS cursor theme](https://github.com/materialos/Cursor-Theme) (branch `windows`) | MaterialOS | CC BY-SA 4.0 |
+
+The files of Bibata and apple_cursor have PNG frames, Bibata's in fourteen
+sizes; they are why the script reads PNG frames and several sizes per
+frame. Those of apple_cursor declare a width of 65 pixels for images of
+96, which showed that the hotspot must be read in pixels of the image,
+whatever the declared width.

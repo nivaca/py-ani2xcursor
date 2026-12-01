@@ -22,16 +22,23 @@ The cursor is written twice:
   sizes Breeze uses (24, 36 and 48, from images of 32, 48 and 64 pixels),
   scaled without smoothing so the pixel art stays sharp;
 - as SVG frames with their `metadata.json`, the scalable cursors of
-  Plasma 6, when the theme has them (`cursors_scalable/`). Each pixel is a
-  square, so the cursor stays sharp at any size.
+  Plasma 6, when the theme has them (`cursors_scalable/`). In pixel art
+  each pixel is a square, so the cursor stays sharp at any size; a smooth
+  drawing goes inside the SVG as a PNG image.
 
 The frame order, the time of each frame and the point that clicks (the
-hotspot) come from the `.ani`.
+hotspot) come from the `.ani`. Both kinds of `.ani` are read: the old ones,
+with small bitmaps, and the newer ones, whose frames are PNG images, often
+in several sizes. When a frame has several sizes, each size of the cursor
+is made from the closest one; a larger image is reduced by averaging, so
+smooth drawings stay smooth, and a smaller one is enlarged without
+smoothing, so pixel art stays sharp.
 
 No `.ani` file is part of this repository. Most of the old animated
 cursors, the dinosaur among them, are copyright of Microsoft, and so are
 the themes built from them; put your own copies of the files in
-`animated/`.
+`animated/`. Free animated cursors that work well with it are listed in
+[docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).
 
 Requirements
 ------------

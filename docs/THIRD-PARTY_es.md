@@ -79,3 +79,23 @@ Pillow
 - Licencia: MIT-CMU.
 - Uso: `tools/xcursorgen.py` y su prueba leen con ella las imágenes PNG. El
   script principal no la necesita.
+
+Cursores animados libres
+------------------------
+
+Con estos `.ani` se probó el script. No forman parte del repositorio y
+conservan sus licencias; cualquiera puede ir en `animated/`.
+
+| Archivo en `animated/` | Original                                | Autor                      | Licencia        |
+| :--------------------- | :-------------------------------------- | :------------------------- | :-------------- |
+| `capitaine.ani`        | `.windows/busy.ani` de [Capitaine Cursors](https://github.com/keeferrourke/capitaine-cursors) | Keefer Rourke y otros | GNU LGPL 3 o posterior |
+| `bibata.ani`           | `Busy.ani` de Bibata Modern Classic, Regular ([Bibata_Cursor](https://github.com/ful1e5/Bibata_Cursor), versión v2.0.7) | ful1e5 (Abdulkaiz Khatri) | GNU GPL 3 |
+| `macos.ani`            | `Busy.ani` de macOS, Regular ([apple_cursor](https://github.com/ful1e5/apple_cursor), versión v2.0.1) | ful1e5 (Abdulkaiz Khatri) | GNU GPL 3 |
+| `clock.ani`            | `Ace cursors/Counters/wait clock.ani` de [AceCursors](https://github.com/AceCentre/AceCursors) | Ace Centre | MIT |
+| `material.ani`         | `cursors/MaterialLoadingDot.ani` del [tema de cursores de MaterialOS](https://github.com/materialos/Cursor-Theme) (rama `windows`) | MaterialOS | CC BY-SA 4.0 |
+
+Los archivos de Bibata y de apple_cursor tienen cuadros PNG, los de
+Bibata en catorce tamaños; por ellos el script lee cuadros PNG y varios
+tamaños por cuadro. Los de apple_cursor declaran un ancho de 65 píxeles
+para imágenes de 96, lo que mostró que el punto activo hay que leerlo en
+píxeles de la imagen, sea cual sea el ancho declarado.
