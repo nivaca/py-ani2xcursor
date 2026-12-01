@@ -1,0 +1,155 @@
+How py-ani2xcursor-dino was made
+================================
+
+py-ani2xcursor-dino turns an animated Windows cursor (`.ani`) into an
+animated cursor for KDE Plasma on Linux, and puts it, as the busy and
+progress cursors, into copies of existing pointer themes, named with
+`-dino` at the end. Nicolas Vaughan made it on 1 December 2026, in one
+day, for a single cursor: the walking dinosaur of the old Windows themes,
+which I wanted to see again on my own desktop. Here I explain how it was
+made, in six stages.
+
+It is free software, under the GNU General Public License, version 3 or
+later. The script uses only the standard library of Python; the helper
+that stands in for `xcursorgen` uses Pillow (MIT-CMU). The pointer themes
+it works on keep their own licenses (GNU GPL 2 and 3, GNU LGPL 3), and are
+not part of it.
+
+Nicolas Vaughan is Associate Professor of Literature at the School of Arts
+and Humanities of the Universidad de los Andes, Bogotá, Colombia.
+
+1. A first conversion
+---------------------
+
+An `.ani` is a RIFF file: a header (`anih`) with the number of frames and
+steps and the default time of each, an optional list of times (`rate`) and
+of the order of the frames (`seq `), and a list of frames, each a whole
+`.cur` file. The dinosaur has six frames of 32 by 32 pixels, in 16 colours
+with a palette, and an AND mask for the transparency. I wrote the reader
+by hand, as the format is small, and also the decoder of the bitmaps, for
+1, 4, 8, 24 and 32 bits. Pillow could read a `.cur`, but not the hotspot,
+and I wanted the script to need nothing beyond Python.
+
+On Linux, the format to write is Xcursor: a table of images, each with its
+nominal size, its hotspot and its delay, and the pixels in ARGB with the
+alpha premultiplied. Two questions came up. The first was the size. The
+Breeze themes give the nominal size 24 to an image of 32 pixels, 36 to one
+of 48, and 48 to one of 64; I followed them, and scaled the dinosaur by
+nearest neighbour, so that it stays pixel art and is not blurred. The
+second was the pixels that Windows inverts (mask on and colour not black),
+which ARGB can't express; they are drawn black. The dinosaur turned out to
+have none.
+
+To check the result I decoded the Xcursor again and drew all its frames in
+one picture, and loaded the file with `libXcursor`, the library that reads
+cursors on Linux: six frames at each of the three sizes.
+
+2. A copy of each theme, with "-dino"
+-------------------------------------
+
+The cursor had to go into the pointer themes in `pointers/`. I chose to
+make a new theme from each one, not to change them: the originals are git
+clones, and this way both can be chosen in Plasma. The dinosaur replaces
+two roles, the busy cursor (`wait`) and the cursor of a program that is
+starting (`progress`), with their aliases (`watch`, `half-busy`,
+`left_ptr_watch` and the names in hexadecimal that some toolkits use).
+
+The new theme takes its name from the old one with `-dino` at the end, and
+so do all its translations in `index.theme`: otherwise Plasma, in Spanish,
+would have shown the copy of Breeze Dark as "Brisa oscuro", the same as the
+original. A file `.ani2xcursor` marks every folder the script makes, and
+the script only replaces or removes folders with that mark.
+
+3. Building Capitaine without xcursorgen
+----------------------------------------
+
+The second theme, Capitaine Cursors, came only as sources: SVG drawings
+and a `build.sh` that renders them with Inkscape and joins the images with
+`xcursorgen`. Inkscape is here as an AppImage, but `xcursorgen` is not
+installed, and installing it needs administrator rights. So I wrote a
+stand-in, `tools/xcursorgen.py`, which reads the same configuration
+(`size xhot yhot file [delay]`) and writes the same Xcursor file, and a
+script, `tools/build-capitaine.sh`, that runs Capitaine's own `build.sh`
+with the stand-in and a small Inkscape wrapper first in the `PATH`.
+
+The build failed twice before it worked. The first time, the folder was
+moved while the build was running, and `build.sh` keeps its paths as they
+were when it started, so every drawing was looked for in the old place.
+The second time the cause was subtler: `build.sh` asks `inkscape -V` for
+its version, to know whether to export with `-e` or `-o`, and the AppImage
+prints a line of advice before the version. My wrapper removed that line,
+but the `inkscape` that came first in the `PATH` was another wrapper of
+mine, in `~/bin`, which did not; `build.sh` saw no version, left out `-o`,
+and Inkscape only opened each drawing without exporting it. Now the
+stand-ins always go first. The build also checks at the end that some
+cursors were made, since `build.sh` does not stop on these errors.
+
+Capitaine has a dark and a white variant. I kept only the dark one, and
+removed the white one from the sources as well.
+
+4. macOS Monterey and the scalable cursors
+------------------------------------------
+
+The third theme, macOS Monterey, came already built, but in two ways that
+the script did not yet handle. Its `progress` is a link to a file of its
+own, `left_ptr_watch`, to which other names point; replacing `progress`
+alone would have left the Mac spinner under those names. Now every role
+and every alias is made again: the role as a file, the aliases as links to
+it.
+
+It also has `cursors_scalable/`, the SVG cursors of Plasma 6, which Plasma
+uses before the Xcursor files when they exist. The dinosaur had to be
+there too. The installed Breeze showed how: an SVG of 32 pixels per frame,
+with `nominal_size` 24 and the hotspot in pixels of the SVG, all listed in
+a `metadata.json`. Each frame of the dinosaur is written as an SVG of small
+rectangles, one per run of equal pixels in a row, with `crispEdges`, so that
+it is sharp at any size.
+
+5. Original themes apart, and installation
+------------------------------------------
+
+The originals went to `pointers/orig/` and the copies to `pointers/dist/`;
+the folder of each copy is named after the theme, not after its folder,
+because Capitaine builds into a folder called only `dark`. Then came
+`--install` and `--uninstall`. The first version copied the themes into
+`~/.local/share/icons`, and the cursor library found them, but Plasma did
+not list them. Following `plasma-apply-cursortheme` with `strace` showed
+why: the cursor settings of Plasma 6.8 read `~/.icons` and
+`/usr/share/icons`, not `~/.local/share/icons`. My other themes already
+had a link in `~/.icons` to their folder in `~/.local/share/icons`, so
+`--install` now does the same, and `--uninstall` removes the link (only if
+it points to a folder of the script) and the folder. If the theme removed
+is the active one, it says so.
+
+6. Tests and publication
+------------------------
+
+The dinosaur is copyright of Microsoft, and so are the `-dino` themes made
+with it. The repository therefore has the scripts only: the `.ani`, the
+original themes and the copies are left out, and the README tells how to
+clone the three themes. For the same reason the tests do not use the
+dinosaur, but make their own small `.ani` files in 4 bits. Writing them
+found two mistakes, both in the tests and not in the script: I had read
+the order of the colours in the palette backwards, and my first test file
+had colour under the mask, which the script rightly drew black as an
+inverted pixel. That case got a test of its own.
+
+Testing
+-------
+
+There are 12 tests, in two files, run in parallel by `tools/test.py`, each
+file in a process of its own. They check the reading of the `.ani` (frames,
+hotspot, times, `seq ` and `rate`, palette, mask and inverted pixels, and a
+file that is not an `.ani`), the Xcursor written at each size, the
+premultiplied alpha, the SVG frames and their `metadata.json`, and the
+stand-in for `xcursorgen`. The rest is tested on small themes made in the
+test: the copies and their names with translations, the roles and aliases,
+a role that was a link, the scalable cursors, a theme with only sources,
+running twice, a foreign folder that must not be removed, and installing
+and uninstalling in a home folder made for the test.
+
+Besides the tests, the frames were drawn and looked at, `libXcursor` loaded
+every cursor made at every size, Inkscape rendered the SVG frames, the
+cursor made by the stand-in for Capitaine was compared byte for byte with a
+second run, and the three themes were installed and chosen in Plasma 6.8.
+The project has 9 files of code, about 1,000 lines.

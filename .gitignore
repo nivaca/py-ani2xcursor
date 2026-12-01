@@ -1,0 +1,9 @@
+# Cursores con derechos de Microsoft: no se publican
+*.ani
+/dinosaur
+
+# Temas de terceros y las copias -dino
+/pointers/orig/
+/pointers/dist/
+
+__pycache__/

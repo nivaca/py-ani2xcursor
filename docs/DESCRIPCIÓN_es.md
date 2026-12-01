@@ -1,0 +1,126 @@
+# py-ani2xcursor-dino 1.0.0: descripción
+
+## Análisis
+
+py-ani2xcursor-dino convierte un cursor animado de Windows (`.ani`) en un
+cursor animado para KDE Plasma en Linux y lo pone, como cursor de espera y
+de progreso, en copias de temas de punteros ya existentes, con `-dino` al
+final del nombre. Nicolas Vaughan lo hizo el 1 de diciembre de 2026 para un
+cursor concreto: el dinosaurio que camina de los viejos temas de Windows.
+
+Los requisitos salieron de ahí. El cursor tenía que verse en Plasma 6 tal
+como era, con sus seis cuadros, sus tiempos y su punto activo, sin que el
+escalado lo emborronara. Los temas originales no debían tocarse: cada uno
+recibe una copia nueva, que se elige aparte en las preferencias. Bastaba
+con dos roles, el de espera (`wait`) y el de un programa que arranca
+(`progress`), con todos sus alias. Y el script tenía que poder repetirse
+sin riesgo, instalar los temas para el usuario y quitarlos después.
+
+## Diseño
+
+El programa es un script, `ani2xcursor.py`, con tres partes. La primera
+lee el `.ani`: un archivo RIFF con una cabecera (`anih`), listas opcionales
+de tiempos (`rate`) y de orden (`seq `), y los cuadros, cada uno un `.cur`
+completo cuyo mapa de bits (1, 4, 8, 24 o 32 bits, con paleta y máscara
+AND) se decodifica a mano. El resultado es una lista de pasos, cada uno
+con su cuadro en ARGB y su retardo en milisegundos.
+
+La segunda escribe el cursor en dos formatos. El Xcursor, el formato
+clásico, lleva cada cuadro en tres tamaños nominales, 24, 36 y 48, con
+imágenes de 32, 48 y 64 píxeles, como en Breeze. Los cursores escalables
+de Plasma 6 (`cursors_scalable/`) son un SVG por cuadro y un
+`metadata.json` con el punto activo y el retardo.
+
+La tercera arma los temas. Busca en `pointers/orig/` las carpetas con
+`index.theme` y `cursors/`, copia cada una a `pointers/dist/` con el
+nombre del tema más `-dino`, cambia los dos roles y rehace sus alias. Un
+archivo `.ani2xcursor` marca las carpetas hechas por el script, que nunca
+reemplaza ni borra una carpeta sin esa marca.
+
+Hay además herramientas en `tools/`: `build-capitaine.sh` construye el tema
+Capitaine Cursors desde sus fuentes, `xcursorgen.py` reemplaza a
+`xcursorgen` cuando no está instalado y `test.py` corre las pruebas.
+
+## Implementación
+
+El script está escrito en Python 3.14 y solo usa la biblioteca estándar;
+`tools/xcursorgen.py` usa Pillow para leer los PNG. El proyecto tiene 9
+archivos de código y unas 1000 líneas.
+
+### Escalado y píxeles invertidos
+
+El dinosaurio es un dibujo de píxeles de 32 por 32. Se escala por vecino
+más cercano, de modo que cada píxel se vuelve un bloque. Los píxeles que
+Windows invierte (máscara activa y color distinto del negro) no tienen
+equivalente en ARGB y se dibujan negros; el dinosaurio no tiene ninguno.
+
+### Cursores SVG
+
+Cada cuadro se escribe como un SVG de rectángulos, uno por cada tramo de
+píxeles iguales en una fila, con `shape-rendering="crispEdges"`. Sigue la
+convención del Breeze instalado: un SVG de 32 píxeles con `nominal_size`
+24 y el punto activo en píxeles del SVG.
+
+### Alias que son archivos
+
+En macOS Monterey, `progress` es un enlace a `left_ptr_watch`, que es un
+archivo propio al que apuntan otros nombres. Por eso cada rol y cada alias
+se rehace: el rol como archivo y los alias como enlaces a él.
+
+### Construcción de Capitaine
+
+El `build.sh` de Capitaine pide a `inkscape -V` su versión para elegir la
+opción de exportar. El AppImage de Inkscape imprime antes una línea de
+consejo, y `build.sh` no la entiende. `tools/bin/inkscape` la quita, y
+`build-capitaine.sh` pone siempre `tools/bin` al comienzo del `PATH`.
+Solo se construye la variante oscura, y al final se comprueba que haya
+cursores.
+
+### Instalación
+
+`--install` copia cada tema a `~/.local/share/icons` y le pone un enlace
+en `~/.icons`, porque las preferencias de cursores de Plasma 6.8 buscan en
+`~/.icons` y en `/usr/share/icons`, pero no en `~/.local/share/icons`.
+`--uninstall` quita el enlace y la carpeta, y avisa si el tema quitado era
+el activo.
+
+## Validación
+
+Hay 12 pruebas en dos archivos, que `tools/test.py` corre en paralelo, cada
+archivo en un proceso propio. No usan el dinosaurio: hacen sus propios
+`.ani` de 4 bits. Comprueban la lectura del `.ani` (cuadros, punto activo,
+tiempos, `seq ` y `rate`, paleta, máscara, píxeles invertidos y un archivo
+que no es `.ani`), el Xcursor en cada tamaño, el alfa premultiplicado, los
+cuadros SVG y su `metadata.json`, y el sustituto de `xcursorgen`. Sobre
+temas pequeños hechos en la prueba revisan las copias y sus nombres con
+traducciones, los roles y alias, un rol que era un enlace, los cursores
+escalables, un tema con solo fuentes, la repetición, una carpeta ajena que
+no debe borrarse, y la instalación y desinstalación en una carpeta personal
+hecha para la prueba.
+
+Aparte de las pruebas, los cuadros se dibujaron y revisaron a ojo,
+`libXcursor` cargó cada cursor en cada tamaño, Inkscape dibujó los cuadros
+SVG, y los tres temas se instalaron y se eligieron en Plasma 6.8.
+
+## Plataforma
+
+Funciona en Linux con KDE Plasma 6; se probó en Fedora 45 con Plasma 6.8.
+Los archivos Xcursor sirven también en otros escritorios de X11 y Wayland.
+Necesita Python 3.14 o posterior. Para construir Capitaine hacen falta
+además Inkscape, `bc` y Pillow. No necesita internet, salvo para clonar los
+temas.
+
+## Ambiente
+
+Fue desarrollado en Fedora 45, con Python 3.15, Inkscape 1.4.4 (AppImage) y
+KDE Plasma 6.8. El código está en GitHub
+(<https://github.com/nivaca/py-ani2xcursor-dino>) y en Codeberg
+(<https://codeberg.org/nivaca/py-ani2xcursor-dino>). No tiene paquetes: se
+clona el repositorio, se clonan los temas en `pointers/orig/`, se pone el
+`.ani` junto al script y se corre `python3 ani2xcursor.py --install`. Los
+temas instalados quedan en `~/.local/share/icons`, con un enlace en
+`~/.icons`; el tema activo se elige en Preferencias del sistema →
+Apariencia → Cursores. El `.ani` no está en el repositorio, porque los
+derechos del dinosaurio son de Microsoft.
+
+Contacto: nicolasvaughan@proton.me

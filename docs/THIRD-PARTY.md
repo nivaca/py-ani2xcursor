@@ -1,0 +1,80 @@
+Third-party software
+====================
+
+*(Español: [THIRD-PARTY_es.md](THIRD-PARTY_es.md))*
+
+No code of other projects is copied into py-ani2xcursor-dino. The projects
+below are the pointer themes it works on, and the ones from which it took
+a format or a convention. The themes are not part of this repository: each
+one is cloned into `pointers/orig/` and keeps its own license, and the
+`-dino` copies stay on the computer where they are made.
+
+Breeze Dark Cursor
+------------------
+
+- Author: polirritmico, after the Breeze cursors of KDE (Ken Vermette and
+  the KDE Visual Design Group).
+- Address: <https://github.com/polirritmico/Breeze-Dark-Cursor>
+- License: GNU GPL 2 (`COPYING`), and GNU LGPL 3 or later for the cursors
+  (`COPYING-ICONS`).
+- Use: one of the three themes the script makes a `-dino` copy of. Its
+  built theme (`Breeze_Dark/`) is copied as it is, and only the busy and
+  progress cursors are replaced.
+
+Capitaine Cursors
+-----------------
+
+- Author: Keefer Rourke and others; based on the Breeze cursors of KDE.
+- Address: <https://github.com/keeferrourke/capitaine-cursors>
+- License: GNU LGPL 3 or later.
+- Use: another of the three themes. `tools/build-capitaine.sh` runs its own
+  `build.sh`, unchanged, to build the dark variant. Its configuration files
+  for `xcursorgen` were read to know what `tools/xcursorgen.py` must accept.
+
+macOS Monterey cursor
+---------------------
+
+- Author: Neutrovertido, made from apple_cursor by ful1e5 (Abdulkaiz
+  Khatri), <https://github.com/ful1e5/apple_cursor>.
+- Address: <https://github.com/Neutrovertido/macOS-monterey-cursor>
+- License: GNU GPL 3.
+- Use: the third theme, already built, with scalable SVG cursors. It showed
+  two things the script had to handle: a cursor role that is only an alias
+  of another file (`progress` → `left_ptr_watch`), and the folder
+  `cursors_scalable/`.
+
+Breeze (KDE Plasma)
+-------------------
+
+- Author: the KDE community.
+- Address: <https://invent.kde.org/plasma/breeze>
+- License: several, mainly GNU GPL 2 or later (as packaged by Fedora:
+  BSD-3-Clause, CC0-1.0, GPL-2.0, GPL-3.0, MIT).
+- Use: only read, in the theme installed on the system
+  (`/usr/share/icons/breeze_cursors`). From it come the sizes (24, 36 and
+  48, drawn at 32, 48 and 64 pixels) and the way of the scalable cursors:
+  an SVG of 32 pixels with `nominal_size` 24 and the hotspot in pixels of
+  the SVG, listed in `metadata.json`.
+
+Xcursor and xcursorgen (X.Org)
+------------------------------
+
+- Author: Keith Packard and the X.Org Foundation.
+- Address: <https://gitlab.freedesktop.org/xorg/lib/libxcursor>,
+  <https://gitlab.freedesktop.org/xorg/app/xcursorgen>
+- License: MIT-style (HPND).
+- Use: the Xcursor file format, which `ani2xcursor.py` and
+  `tools/xcursorgen.py` write, and the input format of `xcursorgen`
+  (`size xhot yhot file [delay]`), which `tools/xcursorgen.py` reads. Both
+  were written from the formats; no code was copied. The library itself,
+  `libXcursor`, served during development to check that it loads the
+  cursors made.
+
+Pillow
+------
+
+- Author: Jeffrey A. Clark and contributors.
+- Address: <https://python-pillow.github.io>
+- License: MIT-CMU.
+- Use: `tools/xcursorgen.py` and its test read PNG images with it. The main
+  script does not need it.
