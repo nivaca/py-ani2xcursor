@@ -3,6 +3,15 @@ Changelog
 
 *(Español: [CHANGELOG_es.md](CHANGELOG_es.md))*
 
+## Unreleased
+
+- KDE's own Breeze Dark and Breeze Light, from the signed Plasma release,
+  replace polirritmico's Breeze Dark Cursor among the themes used; the
+  README tells how to get them.
+- Two pointer sets with the same name are refused before anything is
+  written, and the message says which sets they are. Before, the second
+  had already replaced the first one's copy when the script stopped.
+
 ## 1.3.0 (2026-12-01)
 
 - An animated cursor can have a progress cursor of its own: if

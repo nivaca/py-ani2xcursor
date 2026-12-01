@@ -57,17 +57,28 @@ Preparación
 
 Los temas de punteros van en `pointers/orig/`, y los temas nuevos se
 escriben en `pointers/dist/`. Ninguna de las dos carpetas está en el
-repositorio. Estos son los tres temas con que se hizo:
+repositorio. Se hizo con estos cuatro temas: los Breeze Dark y Breeze
+Light del propio KDE, de una versión de Plasma, y otros dos desde sus
+repositorios.
 
 ```
 mkdir -p pointers/orig && cd pointers/orig
-git clone https://github.com/polirritmico/Breeze-Dark-Cursor.git
+curl -LO https://download.kde.org/stable/plasma/6.8.3/breeze-6.8.3.tar.xz
+tar -xJf breeze-6.8.3.tar.xz breeze-6.8.3/cursors breeze-6.8.3/LICENSES
+rm breeze-6.8.3.tar.xz
 git clone https://github.com/keeferrourke/capitaine-cursors.git
 git clone https://github.com/Neutrovertido/macOS-monterey-cursor.git
 cd ../..
 ```
 
-Breeze Dark y macOS Monterey vienen ya construidos. Capitaine Cursors trae
+KDE firma sus versiones: la firma es `breeze-6.8.3.tar.xz.sig`, junto al
+archivo, y las claves están en su llavero de versiones,
+<https://invent.kde.org/sysadmin/release-keyring>. Los mismos dos temas
+Breeze se instalan con Plasma, en `/usr/share/icons/breeze_cursors` y
+`/usr/share/icons/Breeze_Light`; copiar esas carpetas a `pointers/orig/`
+también sirve.
+
+Breeze y macOS Monterey vienen ya construidos. Capitaine Cursors trae
 solo las fuentes, y hay que construirlo antes (tarda unos minutos):
 
 ```

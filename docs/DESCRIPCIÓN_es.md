@@ -135,7 +135,7 @@ el activo.
 
 ## Validación
 
-Hay 25 pruebas en tres archivos, que `tools/test.py` corre en paralelo,
+Hay 26 pruebas en tres archivos, que `tools/test.py` corre en paralelo,
 cada archivo en un proceso propio. No usan el dinosaurio: hacen sus
 propios `.ani` de 4 bits. Comprueban la lectura del `.ani` (cuadros, punto
 activo, tiempos, `seq ` y `rate`, paleta, máscara, píxeles invertidos y un
@@ -150,7 +150,8 @@ no debe borrarse, una carpeta con varios `.ani` (uno dañado y dos con el
 mismo sufijo), y la instalación y desinstalación en una carpeta personal
 hecha para la prueba, de todo o por cursor, y un cursor con su propio
 cursor de progreso (usado solo en ese rol, nunca convertido solo, y
-reemplazado por el de espera si está dañado). Otras prueban la elección de
+reemplazado por el de espera si está dañado) y dos juegos con el mismo
+nombre, rechazados antes de escribir nada. Otras prueban la elección de
 cursores (nombres, exclusiones, repetidos, desconocidos, las respuestas
 del menú, `--list` y `--choose` sin terminal) y el empaquetado: la misma
 versión en el script, el spec, los registros de cambios y esta
@@ -193,5 +194,15 @@ derechos de casi todos, el dinosaurio entre ellos, son de Microsoft.
 
 Los README traen una sección de ejemplos con las órdenes de uso corriente
 y lo que imprimen.
+
+### Los temas Breeze de KDE
+
+Los temas Breeze Dark y Breeze Light son los oficiales, tomados de la
+versión firmada `breeze-6.8.3.tar.xz` de Plasma (firma comprobada con la
+clave del llavero de versiones de KDE). Antes se usaba un derivado,
+Breeze Dark Cursor, que tenía el mismo nombre que el oficial. Dos juegos
+con un mismo nombre escribirían las mismas carpetas, así que el script
+compara todos los nombres antes de escribir nada y, si dos coinciden, se
+detiene nombrando los dos.
 
 Contacto: nicolasvaughan@proton.me

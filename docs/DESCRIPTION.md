@@ -7,7 +7,7 @@ progress cursors, into copies of existing pointer themes, named after the
 cursor. Nicolas Vaughan made it on 1 December 2026, in one day. It began
 with a single cursor, the walking dinosaur of the old Windows themes,
 which I wanted to see again on my own desktop, and was first called
-py-ani2xcursor-dino. Here I explain how it was made, in ten stages.
+py-ani2xcursor-dino. Here I explain how it was made, in eleven stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The script uses only the standard library of Python; the helper
@@ -247,10 +247,30 @@ Last, the READMEs got a section of examples, the commands of every day
 with what they print. I ran each of them in a home folder made for it
 before writing it down, so the output shown is the real one.
 
+11. KDE's own Breeze
+--------------------
+
+Until then the dark Breeze theme in `pointers/orig/` was a fork,
+polirritmico's Breeze Dark Cursor, and Plasma's own was only read, for
+its sizes. I wanted the official one, so I took it from KDE: the release
+`breeze-6.8.3.tar.xz` holds both cursor themes already built, Breeze Dark
+and Breeze Light, with their SVG cursors. Its checksum matched, and its
+signature was good, by Bhushan Shah, Plasma's release manager, with his
+key taken from KDE's own release keyring rather than from a key server,
+in a temporary keyring. The two themes are, file by file, the ones Fedora
+installs.
+
+They brought out a fault. The official dark theme is called "Breeze
+Dark", like the fork, and two sets with one name write the same folders.
+The script did notice it, but only after the second set had replaced the
+copy of the first. Now every name is checked before anything is written,
+and the message names both sets. The fork, a recolouring of the same
+cursors, was then left out.
+
 Testing
 -------
 
-There are 25 tests, in three files, run in parallel by `tools/test.py`,
+There are 26 tests, in three files, run in parallel by `tools/test.py`,
 each file in a process of its own. They check the reading of the `.ani`
 (frames, hotspot, times, `seq ` and `rate`, palette, mask and inverted
 pixels, and a file that is not an `.ani`), PNG frames with every filter
@@ -271,7 +291,8 @@ removed, a folder of several `.ani` files (one of them damaged, two giving
 the same suffix), installing and uninstalling in a home folder made for
 the test, all or by cursor, and a cursor with its own progress cursor
 (used for that role only, never converted alone, and replaced by the busy
-cursor when it is damaged).
+cursor when it is damaged), and two sets with the same name, refused
+before anything is written.
 
 Besides the tests, the frames were drawn and looked at, `libXcursor`
 loaded every cursor made at every size, Inkscape rendered the SVG frames,

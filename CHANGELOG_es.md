@@ -3,6 +3,15 @@ Cambios
 
 *(English: [CHANGELOG.md](CHANGELOG.md))*
 
+## Sin publicar
+
+- Los Breeze Dark y Breeze Light del propio KDE, de la versión firmada de
+  Plasma, reemplazan al Breeze Dark Cursor de polirritmico entre los temas
+  usados; el README explica cómo obtenerlos.
+- Dos juegos de punteros con el mismo nombre se rechazan antes de escribir
+  nada, y el aviso dice cuáles son. Antes, el segundo ya había reemplazado
+  la copia del primero cuando el script se detenía.
+
 ## 1.3.0 (2026-12-01)
 
 - Un cursor animado puede tener su propio cursor de progreso: si en

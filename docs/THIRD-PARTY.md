@@ -10,25 +10,13 @@ one is cloned into `pointers/orig/` and keeps its own license, and the
 copies made with the animated cursors stay on the computer where they are
 made.
 
-Breeze Dark Cursor
-------------------
-
-- Author: polirritmico, after the Breeze cursors of KDE (Ken Vermette and
-  the KDE Visual Design Group).
-- Address: <https://github.com/polirritmico/Breeze-Dark-Cursor>
-- License: GNU GPL 2 (`COPYING`), and GNU LGPL 3 or later for the cursors
-  (`COPYING-ICONS`).
-- Use: one of the three themes the script makes copies of. Its
-  built theme (`Breeze_Dark/`) is copied as it is, and only the busy and
-  progress cursors are replaced.
-
 Capitaine Cursors
 -----------------
 
 - Author: Keefer Rourke and others; based on the Breeze cursors of KDE.
 - Address: <https://github.com/keeferrourke/capitaine-cursors>
 - License: GNU LGPL 3 or later.
-- Use: another of the three themes. `tools/build-capitaine.sh` runs its own
+- Use: another of the themes. `tools/build-capitaine.sh` runs its own
   `build.sh`, unchanged, to build the dark variant. Its configuration files
   for `xcursorgen` were read to know what `tools/xcursorgen.py` must accept.
 
@@ -39,7 +27,7 @@ macOS Monterey cursor
   Khatri), <https://github.com/ful1e5/apple_cursor>.
 - Address: <https://github.com/Neutrovertido/macOS-monterey-cursor>
 - License: GNU GPL 3.
-- Use: the third theme, already built, with scalable SVG cursors. It showed
+- Use: another theme, already built, with scalable SVG cursors. It showed
   two things the script had to handle: a cursor role that is only an alias
   of another file (`progress` → `left_ptr_watch`), and the folder
   `cursors_scalable/`.
@@ -51,11 +39,22 @@ Breeze (KDE Plasma)
 - Address: <https://invent.kde.org/plasma/breeze>
 - License: several, mainly GNU GPL 2 or later (as packaged by Fedora:
   BSD-3-Clause, CC0-1.0, GPL-2.0, GPL-3.0, MIT).
-- Use: only read, in the theme installed on the system
-  (`/usr/share/icons/breeze_cursors`). From it come the sizes (24, 36 and
-  48, drawn at 32, 48 and 64 pixels) and the way of the scalable cursors:
-  an SVG of 32 pixels with `nominal_size` 24 and the hotspot in pixels of
-  the SVG, listed in `metadata.json`.
+- Use: its two cursor themes, Breeze Dark and Breeze Light, are two of the
+  themes the script makes copies of: the built folders
+  `cursors/Breeze/Breeze` and `cursors/Breeze_Light/Breeze_Light` of the
+  release `breeze-6.8.3.tar.xz`, whose signature (by Bhushan Shah, with
+  his key from KDE's release keyring) was checked. They are copied as they
+  are, and only the busy and progress cursors are replaced. The cursor
+  files name no licence of their own; the repository's are those listed
+  above, and the folder `LICENSES/` of the release goes with them in
+  `pointers/orig/`. From the same theme, installed on the system, come the
+  sizes (24, 36 and 48, drawn at 32, 48 and 64 pixels) and the way of the
+  scalable cursors: an SVG of 32 pixels with `nominal_size` 24 and the
+  hotspot in pixels of the SVG, listed in `metadata.json`. Only read.
+- Before: up to version 1.3.0 a fork of it was used instead, Breeze Dark
+  Cursor by polirritmico (<https://github.com/polirritmico/Breeze-Dark-Cursor>,
+  GNU GPL 2, and GNU LGPL 3 or later for the cursors). It had the same
+  name as the official Breeze Dark, so it was left out.
 
 Xcursor and xcursorgen (X.Org)
 ------------------------------
