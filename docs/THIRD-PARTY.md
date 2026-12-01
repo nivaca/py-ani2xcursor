@@ -3,11 +3,12 @@ Third-party software
 
 *(Español: [THIRD-PARTY_es.md](THIRD-PARTY_es.md))*
 
-No code of other projects is copied into py-ani2xcursor-dino. The projects
+No code of other projects is copied into py-ani2xcursor. The projects
 below are the pointer themes it works on, and the ones from which it took
 a format or a convention. The themes are not part of this repository: each
 one is cloned into `pointers/orig/` and keeps its own license, and the
-`-dino` copies stay on the computer where they are made.
+copies made with the animated cursors stay on the computer where they are
+made.
 
 Breeze Dark Cursor
 ------------------
@@ -17,7 +18,7 @@ Breeze Dark Cursor
 - Address: <https://github.com/polirritmico/Breeze-Dark-Cursor>
 - License: GNU GPL 2 (`COPYING`), and GNU LGPL 3 or later for the cursors
   (`COPYING-ICONS`).
-- Use: one of the three themes the script makes a `-dino` copy of. Its
+- Use: one of the three themes the script makes copies of. Its
   built theme (`Breeze_Dark/`) is copied as it is, and only the busy and
   progress cursors are replaced.
 

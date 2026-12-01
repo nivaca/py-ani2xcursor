@@ -1,8 +1,10 @@
 # Cursores con derechos de Microsoft: no se publican
 *.ani
-/dinosaur
+*.ANI
+/animated/*
+!/animated/.gitkeep
 
-# Temas de terceros y las copias -dino
+# Temas de terceros y las copias hechas con los cursores
 /pointers/orig/
 /pointers/dist/
 

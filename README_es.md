@@ -1,19 +1,21 @@
-py-ani2xcursor-dino
-===================
+py-ani2xcursor
+==============
 
 *(English: [README.md](README.md))*
 
-py-ani2xcursor-dino convierte un cursor animado de Windows (`.ani`) en un
-cursor animado para Linux, en los formatos que lee KDE Plasma, y lo pone en
-copias de temas de punteros ya existentes. Nació para un cursor concreto,
-el dinosaurio que camina de los viejos temas de Windows, pero sirve con
+py-ani2xcursor convierte cursores animados de Windows (`.ani`) en cursores
+animados para Linux, en los formatos que lee KDE Plasma, y pone cada uno en
+copias de temas de punteros ya existentes. Empezó con un solo cursor, el
+dinosaurio que camina de los viejos temas de Windows, pero sirve con
 cualquier `.ani`.
 
-Por cada tema de punteros que encuentra, el script hace una copia cuyo
-nombre termina en `-dino` («Breeze Dark» pasa a ser «Breeze Dark-dino»), y
-en esa copia el cursor de espera (`wait`) y el de un programa que está
-arrancando (`progress`) pasan a ser el `.ani` animado. Los demás cursores
-quedan como estaban, y los temas originales no se tocan.
+Los cursores van en la carpeta `animated/`. Por cada `.ani` que haya allí,
+y por cada tema de punteros que encuentre, el script hace una copia del
+tema cuyo nombre termina con el nombre del `.ani`: con `dinosaur.ani`,
+«Breeze Dark» pasa a ser «Breeze Dark-dinosaur». En esa copia, el cursor de
+espera (`wait`) y el de un programa que está arrancando (`progress`) pasan
+a ser el cursor animado. Los demás cursores quedan como estaban, y los
+temas originales no se tocan.
 
 El cursor se escribe dos veces:
 
@@ -27,9 +29,10 @@ El cursor se escribe dos veces:
 El orden de los cuadros, el tiempo de cada uno y el punto que hace clic
 (el punto activo) salen del `.ani`.
 
-El archivo `.ani` no está en este repositorio. Los derechos del cursor del
-dinosaurio son de Microsoft, y por tanto también los de los temas `-dino`
-hechos con él; hay que poner una copia propia del archivo junto al script.
+Ningún `.ani` está en este repositorio. Los derechos de casi todos los
+viejos cursores animados, el dinosaurio entre ellos, son de Microsoft, y
+por tanto también los de los temas hechos con ellos; hay que poner copias
+propias de los archivos en `animated/`.
 
 Requisitos
 ----------
@@ -42,7 +45,7 @@ Requisitos
 Preparación
 -----------
 
-Los temas de punteros van en `pointers/orig/`, y los temas `-dino` se
+Los temas de punteros van en `pointers/orig/`, y los temas nuevos se
 escriben en `pointers/dist/`. Ninguna de las dos carpetas está en el
 repositorio. Estos son los tres temas con que se hizo:
 
@@ -74,16 +77,17 @@ Uso
 ---
 
 ```
-python3 ani2xcursor.py [ANI] [--orig ORIG] [--dist DIST] [--install | --uninstall]
+python3 ani2xcursor.py [ANI ...] [--orig ORIG] [--dist DIST] [--install | --uninstall]
 ```
 
-| Opción        | Qué hace                                                              |
-| :------------ | :-------------------------------------------------------------------- |
-| `ANI`         | el `.ani` que se convierte (por omisión, `dinosaur.ani`)              |
-| `--orig ORIG` | carpeta con los temas originales (por omisión, `pointers/orig`)       |
-| `--dist DIST` | carpeta de los temas `-dino` (por omisión, `pointers/dist`)           |
-| `--install`   | además instala los temas `-dino` para Plasma                          |
-| `--uninstall` | quita los temas que instaló `--install`, y nada más                   |
+| Opción        | Qué hace                                                                 |
+| :------------ | :----------------------------------------------------------------------- |
+| `ANI ...`     | archivos `.ani`, o carpetas que los contienen (por omisión, `animated/`) |
+| `--orig ORIG` | carpeta con los temas originales (por omisión, `pointers/orig`)          |
+| `--dist DIST` | carpeta de los temas nuevos (por omisión, `pointers/dist`)               |
+| `--install`   | además instala los temas nuevos para Plasma                              |
+| `--uninstall` | quita los temas que instaló `--install`, y nada más                      |
+| `--version`   | muestra la versión                                                       |
 
 Lo normal es, pues:
 
@@ -91,14 +95,21 @@ Lo normal es, pues:
 python3 ani2xcursor.py --install
 ```
 
-y luego elegir el tema en Preferencias del sistema → Apariencia → Cursores,
-o con `plasma-apply-cursortheme Breeze_Dark-dino`. Al abrir un programa
-aparece el dinosaurio.
+y luego elegir un tema en Preferencias del sistema → Apariencia → Cursores,
+o con `plasma-apply-cursortheme Breeze_Dark-dinosaur`. Al abrir un programa
+aparece el cursor.
+
+El nombre que se añade a los temas es el del archivo `.ani`, con los
+espacios cambiados por `_`: `Busy Cat.ani` da «Breeze Dark-Busy_Cat». Para
+cambiarlo basta con renombrar el archivo; si dos archivos dieran el mismo
+nombre, el script se niega a seguir. Un `.ani` dañado se salta con un
+aviso, y los demás se hacen igual.
 
 `--install` copia cada tema a `~/.local/share/icons` y le pone un enlace en
 `~/.icons`, porque las preferencias de cursores de Plasma 6 buscan temas en
-`~/.icons` y en `/usr/share/icons`, pero no en `~/.local/share/icons`. `--uninstall` quita las dos
-cosas. El script marca las carpetas que hace con un archivo `.ani2xcursor`,
+`~/.icons` y en `/usr/share/icons`, pero no en `~/.local/share/icons`.
+`--uninstall` quita las dos cosas, para todos los temas que instaló el
+script. El script marca las carpetas que hace con un archivo `.ani2xcursor`,
 y nunca reemplaza ni borra una carpeta sin esa marca.
 
 Pruebas
@@ -109,8 +120,7 @@ python3 tools/test.py
 ```
 
 corre las pruebas, cada archivo en un proceso propio y en paralelo. Las
-pruebas hacen sus propios `.ani` pequeños, así que no necesitan el
-dinosaurio.
+pruebas hacen sus propios `.ani` pequeños.
 
 Licencia
 --------

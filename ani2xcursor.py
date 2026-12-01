@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan <nicolasvaughan@proton.me>
-"""Convierte un cursor animado de Windows (.ani) en un cursor Xcursor
-animado, el formato que usan KDE Plasma y X11/Wayland en Linux, y crea con
-él una variante «-dino» de cada juego de punteros de pointers/orig/, que
-deja en pointers/dist/.
+"""Convierte cursores animados de Windows (.ani) en cursores Xcursor
+animados, el formato que usan KDE Plasma y X11/Wayland en Linux, y crea con
+cada uno una variante de cada juego de punteros de pointers/orig/, que deja
+en pointers/dist/. La variante lleva como sufijo el nombre del .ani
+(dinosaur.ani da «Breeze Dark-dinosaur»).
 
 En cada variante, el cursor de espera (wait) y el de trabajo en segundo
 plano (progress) pasan a ser el del .ani; el resto queda como estaba.
@@ -18,6 +19,7 @@ import re
 import shutil
 import struct
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -26,17 +28,17 @@ if sys.version_info < (3, 14):
 
 # Texto de --help (en inglés, para la interfaz)
 HELP = """\
-Convert a Windows animated cursor (.ani) into an animated Xcursor (the
-format KDE Plasma uses) and add it, as the busy and progress cursors, to a
-"-dino" copy of every pointer set found in pointers/orig, written to
-pointers/dist."""
+Convert Windows animated cursors (.ani) into animated Xcursors (the format
+KDE Plasma uses). For each .ani, every pointer set found in pointers/orig
+gets a copy in pointers/dist, named after the .ani ("Breeze Dark-dinosaur"
+for dinosaur.ani), with that cursor as the busy and progress cursors."""
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 HERE = Path(__file__).resolve().parent
 
-# Sufijo de las variantes, en el nombre y en la carpeta
-SUFFIX = "-dino"
+# Por omisión se leen todos los .ani de esta carpeta
+ANIMATED = HERE / "animated"
 
 # Archivo que marca una carpeta como hecha por este script
 MARKER = ".ani2xcursor"
@@ -349,7 +351,12 @@ def remove(path: Path) -> None:
         shutil.rmtree(path)
 
 
-def rename_index(src: Path, dst: Path) -> str:
+def suffix_for(ani: Path) -> str:
+    """Sufijo de las variantes de un .ani: «-» y el nombre del archivo."""
+    return "-" + folder_name(ani.stem)
+
+
+def rename_index(src: Path, dst: Path, suffix: str) -> str:
     """Copy a .theme file, adding the suffix to Name and its translations."""
     cfg = configparser.ConfigParser(interpolation=None, strict=False)
     cfg.optionxform = str  # keep the case of the keys
@@ -357,16 +364,16 @@ def rename_index(src: Path, dst: Path) -> str:
     section = cfg["Icon Theme"]
     for key in list(section):
         if key == "Name" or key.startswith("Name["):
-            section[key] = section[key] + SUFFIX
+            section[key] = section[key] + suffix
     with dst.open("w", encoding="utf-8") as fh:
         cfg.write(fh, space_around_delimiters=False)
     return section["Name"]
 
 
-def make_variant(theme: Path, cursor_file: Path, anim, root: Path) -> Path:
-    """Crea la variante «-dino» de un juego, junto a los demás en root."""
+def make_variant(theme: Path, cursor_file: Path, anim, root: Path, suffix: str) -> Path:
+    """Crea la variante de un juego con un cursor, junto a las demás en root."""
     # La carpeta sale del nombre del juego (en capitaine es solo «dark»)
-    out = root / (folder_name(theme_name(theme / "index.theme")) + SUFFIX)
+    out = root / (folder_name(theme_name(theme / "index.theme")) + suffix)
     if out.exists():
         # Solo se borra si la hizo este script
         if not (out / MARKER).exists():
@@ -374,10 +381,10 @@ def make_variant(theme: Path, cursor_file: Path, anim, root: Path) -> Path:
         shutil.rmtree(out)
     # symlinks=True conserva los alias como enlaces
     shutil.copytree(theme, out, symlinks=True)
-    name = rename_index(theme / "index.theme", out / "index.theme")
+    name = rename_index(theme / "index.theme", out / "index.theme", suffix)
     # Some sets also carry a cursor.theme with the same name
     if (theme / "cursor.theme").is_file():
-        rename_index(theme / "cursor.theme", out / "cursor.theme")
+        rename_index(theme / "cursor.theme", out / "cursor.theme", suffix)
 
     cursors = out / "cursors"
     scalable = out / "cursors_scalable"
@@ -458,15 +465,29 @@ def uninstall() -> None:
                   "one in System Settings > Appearance > Cursors.")
 
 
+def ani_files(paths: list[Path]) -> list[Path]:
+    """Los .ani pedidos: archivos tal cual, carpetas por su contenido."""
+    found = []
+    for path in paths:
+        if path.is_dir():
+            # .ani o .ANI, en orden alfabético
+            found += sorted(p for p in path.iterdir() if p.suffix.lower() == ".ani")
+        elif path.is_file():
+            found.append(path)
+        else:
+            sys.exit(f"{path}: no such file or folder.")
+    return found
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=HELP)
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
-    parser.add_argument("ani", nargs="?", type=Path, default=HERE / "dinosaur.ani",
-                        help="animated cursor to convert (default: dinosaur.ani)")
+    parser.add_argument("ani", nargs="*", type=Path,
+                        help=".ani files, or folders holding them (default: animated/)")
     parser.add_argument("--orig", type=Path, default=HERE / "pointers/orig",
                         help="folder with the original pointer sets (default: pointers/orig)")
     parser.add_argument("--dist", type=Path, default=HERE / "pointers/dist",
-                        help="folder for the -dino sets (default: pointers/dist)")
+                        help="folder for the new sets (default: pointers/dist)")
     # Instalar y desinstalar se excluyen
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--install", action="store_true",
@@ -480,15 +501,14 @@ def main() -> None:
         uninstall()
         return
 
-    anim = read_ani(args.ani)
-    first = anim[0][0]
-    print(f"{args.ani.name}: {len(anim)} steps, {first.width}x{first.height}, "
-          f"hotspot {first.xhot},{first.yhot}")
-
-    # El cursor convertido queda también suelto, junto al .ani
-    cursor_file = args.ani.with_suffix("")
-    write_xcursor(anim, cursor_file)
-    print(f"Xcursor written to {cursor_file.name}")
+    anis = ani_files(args.ani or [ANIMATED])
+    if not anis:
+        sys.exit(f"No .ani files in {', '.join(map(str, args.ani or [ANIMATED]))}.")
+    # Two files with the same name (a.ani, A.ANI) would share their sets
+    suffixes = [suffix_for(a) for a in anis]
+    for s in set(suffixes):
+        if suffixes.count(s) > 1:
+            sys.exit(f"Several .ani files give the suffix {s}; rename one.")
 
     themes = find_themes(args.orig)
     if not themes:
@@ -496,15 +516,35 @@ def main() -> None:
     # Las variantes van aparte, en dist/
     args.dist.mkdir(parents=True, exist_ok=True)
     root = args.dist.resolve()
+
+    failed = 0
     made: set[Path] = set()
-    for theme in themes:
-        out = make_variant(theme, cursor_file, anim, root)
-        # Two sets with the same name would overwrite each other
-        if out in made:
-            sys.exit(f"Two pointer sets are both named {out.name}; rename one.")
-        made.add(out)
-        if args.install:
-            install(out)
+    with tempfile.TemporaryDirectory() as tmp:
+        for ani, suffix in zip(anis, suffixes):
+            # Un .ani dañado no detiene a los demás
+            try:
+                anim = read_ani(ani)
+            except SystemExit as err:
+                print(f"skipped {ani.name}: {err}", file=sys.stderr)
+                failed += 1
+                continue
+            first = anim[0][0]
+            print(f"{ani.name}: {len(anim)} steps, {first.width}x{first.height}, "
+                  f"hotspot {first.xhot},{first.yhot}")
+
+            # El Xcursor se escribe una vez y se copia a cada juego
+            cursor_file = Path(tmp) / ani.stem
+            write_xcursor(anim, cursor_file)
+            for theme in themes:
+                out = make_variant(theme, cursor_file, anim, root, suffix)
+                # Two sets with the same name would overwrite each other
+                if out in made:
+                    sys.exit(f"Two pointer sets are both named {out.name}; rename one.")
+                made.add(out)
+                if args.install:
+                    install(out)
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

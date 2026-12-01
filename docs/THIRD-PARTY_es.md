@@ -3,11 +3,11 @@ Software de terceros
 
 *(English: [THIRD-PARTY.md](THIRD-PARTY.md))*
 
-py-ani2xcursor-dino no copia código de otros proyectos. Los de abajo son los
+py-ani2xcursor no copia código de otros proyectos. Los de abajo son los
 temas de punteros con que trabaja y aquellos de los que tomó un formato o
 una convención. Los temas no forman parte de este repositorio: cada uno se
-clona en `pointers/orig/` y conserva su licencia, y las copias `-dino` se
-quedan en la computadora donde se hacen.
+clona en `pointers/orig/` y conserva su licencia, y las copias hechas con
+los cursores animados se quedan en la computadora donde se hacen.
 
 Breeze Dark Cursor
 ------------------
@@ -17,8 +17,8 @@ Breeze Dark Cursor
 - Dirección: <https://github.com/polirritmico/Breeze-Dark-Cursor>
 - Licencia: GNU GPL 2 (`COPYING`), y GNU LGPL 3 o posterior para los
   cursores (`COPYING-ICONS`).
-- Uso: uno de los tres temas de los que el script hace una copia `-dino`.
-  Su tema construido (`Breeze_Dark/`) se copia tal cual, y solo se cambian
+- Uso: uno de los tres temas de los que el script hace copias. Su tema
+  construido (`Breeze_Dark/`) se copia tal cual, y solo se cambian
   los cursores de espera y de progreso.
 
 Capitaine Cursors

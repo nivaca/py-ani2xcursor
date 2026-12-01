@@ -1,19 +1,20 @@
-py-ani2xcursor-dino
-===================
+py-ani2xcursor
+==============
 
 *(Español: [README_es.md](README_es.md))*
 
-py-ani2xcursor-dino turns an animated Windows cursor (`.ani`) into an
-animated cursor for Linux, in the formats KDE Plasma reads, and puts it
-into copies of existing pointer themes. It was made for one cursor in
-particular, the walking dinosaur of the old Windows themes, but any `.ani`
-works.
+py-ani2xcursor turns animated Windows cursors (`.ani`) into animated
+cursors for Linux, in the formats KDE Plasma reads, and puts each of them
+into copies of existing pointer themes. It began with one cursor, the
+walking dinosaur of the old Windows themes, but it works with any `.ani`.
 
-For every pointer theme it finds, the script makes a copy whose name ends
-in `-dino` ("Breeze Dark" becomes "Breeze Dark-dino"), and in that copy the
-busy cursor (`wait`) and the cursor of an application that is starting
-(`progress`) become the animated `.ani`. The other cursors stay as they
-were, and the original themes are not touched.
+The cursors go in the folder `animated/`. For each `.ani` there, and for
+every pointer theme it finds, the script makes a copy of the theme whose
+name ends in the name of the `.ani`: with `dinosaur.ani`, "Breeze Dark"
+becomes "Breeze Dark-dinosaur". In that copy the busy cursor (`wait`) and
+the cursor of a program that is starting (`progress`) become the animated
+cursor. The other cursors stay as they were, and the original themes are
+not touched.
 
 The cursor is written twice:
 
@@ -27,9 +28,10 @@ The cursor is written twice:
 The frame order, the time of each frame and the point that clicks (the
 hotspot) come from the `.ani`.
 
-The `.ani` file is not part of this repository. The dinosaur cursor is
-copyright of Microsoft, and so are the `-dino` themes built from it; put
-your own copy of the file next to the script.
+No `.ani` file is part of this repository. Most of the old animated
+cursors, the dinosaur among them, are copyright of Microsoft, and so are
+the themes built from them; put your own copies of the files in
+`animated/`.
 
 Requirements
 ------------
@@ -42,9 +44,9 @@ Requirements
 Setting up
 ----------
 
-The pointer themes go in `pointers/orig/`, and the `-dino` themes are
-written to `pointers/dist/`. Both folders are left out of the repository.
-These three themes were used while making it:
+The pointer themes go in `pointers/orig/`, and the new themes are written
+to `pointers/dist/`. Both folders are left out of the repository. These
+three themes were used while making it:
 
 ```
 mkdir -p pointers/orig && cd pointers/orig
@@ -74,16 +76,17 @@ Use
 ---
 
 ```
-python3 ani2xcursor.py [ANI] [--orig ORIG] [--dist DIST] [--install | --uninstall]
+python3 ani2xcursor.py [ANI ...] [--orig ORIG] [--dist DIST] [--install | --uninstall]
 ```
 
 | Option        | What it does                                                          |
 | :------------ | :-------------------------------------------------------------------- |
-| `ANI`         | the `.ani` to convert (default: `dinosaur.ani`)                       |
+| `ANI ...`     | `.ani` files, or folders holding them (default: `animated/`)          |
 | `--orig ORIG` | folder with the original themes (default: `pointers/orig`)            |
-| `--dist DIST` | folder for the `-dino` themes (default: `pointers/dist`)              |
-| `--install`   | also install the `-dino` themes for Plasma                            |
+| `--dist DIST` | folder for the new themes (default: `pointers/dist`)                  |
+| `--install`   | also install the new themes for Plasma                                |
 | `--uninstall` | remove the themes that `--install` installed, and do nothing else     |
+| `--version`   | show the version                                                      |
 
 So, usually:
 
@@ -91,13 +94,19 @@ So, usually:
 python3 ani2xcursor.py --install
 ```
 
-and then choose the theme in System Settings → Appearance → Cursors, or
-with `plasma-apply-cursortheme Breeze_Dark-dino`. Launching a program shows
-the dinosaur.
+and then choose a theme in System Settings → Appearance → Cursors, or with
+`plasma-apply-cursortheme Breeze_Dark-dinosaur`. Launching a program shows
+the cursor.
+
+The name added to the themes is the name of the `.ani` file, with spaces
+turned into `_`: `Busy Cat.ani` gives "Breeze Dark-Busy_Cat". Renaming the
+file changes it; two files that would give the same name are refused. A
+damaged `.ani` is skipped with a message, and the others are still made.
 
 `--install` copies each theme to `~/.local/share/icons` and makes a link to
 it in `~/.icons`, because the cursor settings of Plasma 6 look for themes in
-`~/.icons` and `/usr/share/icons`, but not in `~/.local/share/icons`. `--uninstall` removes both. The
+`~/.icons` and `/usr/share/icons`, but not in `~/.local/share/icons`.
+`--uninstall` removes both, for every theme the script installed. The
 script marks the folders it makes with a file `.ani2xcursor`, and it never
 replaces or removes a folder without that mark.
 
@@ -109,8 +118,7 @@ python3 tools/test.py
 ```
 
 runs the tests, each test file in a process of its own and in parallel.
-The tests make their own small `.ani` files, so they do not need the
-dinosaur.
+The tests make their own small `.ani` files.
 
 License
 -------

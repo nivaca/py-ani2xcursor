@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan <nicolasvaughan@proton.me>
-"""Pruebas de las variantes «-dino»: copia del juego, nombres, alias,
+"""Pruebas de las variantes: copia del juego, nombres, alias,
 cursores SVG, instalación y desinstalación.
 """
 
@@ -97,6 +97,35 @@ class Variants(unittest.TestCase):
                            env=env, capture_output=True, text=True)
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("not made by this script", r.stderr)
+
+    def test_folder_of_ani_files(self):
+        anis = self.tmp / "animated"
+        anis.mkdir()
+        make_ani(anis / "dino.ani")
+        make_ani(anis / "Busy Cat.ANI", colors=(2, 4))
+        # Un archivo dañado se salta, pero el resultado es un error
+        (anis / "broken.ani").write_bytes(b"RIFF\0\0\0\0WAVE")
+        (anis / "notes.txt").write_text("not a cursor")
+        env = dict(os.environ, HOME=str(self.home))
+        r = subprocess.run([sys.executable, ROOT / "ani2xcursor.py", anis,
+                            "--orig", self.orig, "--dist", self.dist],
+                           env=env, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("skipped broken.ani", r.stderr)
+        self.assertEqual(sorted(p.name for p in self.dist.iterdir()),
+                         ["Plain_Set-Busy_Cat", "Plain_Set-dino", "Svg-Set-Busy_Cat", "Svg-Set-dino"])
+        self.assertIn("Name=Plain Set-Busy_Cat",
+                      (self.dist / "Plain_Set-Busy_Cat/index.theme").read_text())
+
+        # Dos archivos con el mismo sufijo: error, antes de hacer nada
+        make_ani(anis / "Busy_Cat.ani")
+        (anis / "broken.ani").unlink()
+        r = subprocess.run([sys.executable, ROOT / "ani2xcursor.py", anis,
+                            "--orig", self.orig, "--dist", self.tmp / "dist2"],
+                           env=env, capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("give the suffix -Busy_Cat", r.stderr)
+        self.assertFalse((self.tmp / "dist2").exists())
 
     def test_install_uninstall(self):
         icons = self.home / ".local/share/icons"

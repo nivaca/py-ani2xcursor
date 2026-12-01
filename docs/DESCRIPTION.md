@@ -1,13 +1,13 @@
-How py-ani2xcursor-dino was made
-================================
+How py-ani2xcursor was made
+===========================
 
-py-ani2xcursor-dino turns an animated Windows cursor (`.ani`) into an
-animated cursor for KDE Plasma on Linux, and puts it, as the busy and
-progress cursors, into copies of existing pointer themes, named with
-`-dino` at the end. Nicolas Vaughan made it on 1 December 2026, in one
-day, for a single cursor: the walking dinosaur of the old Windows themes,
-which I wanted to see again on my own desktop. Here I explain how it was
-made, in six stages.
+py-ani2xcursor turns animated Windows cursors (`.ani`) into animated
+cursors for KDE Plasma on Linux, and puts each of them, as the busy and
+progress cursors, into copies of existing pointer themes, named after the
+cursor. Nicolas Vaughan made it on 1 December 2026, in one day. It began
+with a single cursor, the walking dinosaur of the old Windows themes,
+which I wanted to see again on my own desktop, and was first called
+py-ani2xcursor-dino. Here I explain how it was made, in seven stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The script uses only the standard library of Python; the helper
@@ -124,8 +124,8 @@ is the active one, it says so.
 6. Tests and publication
 ------------------------
 
-The dinosaur is copyright of Microsoft, and so are the `-dino` themes made
-with it. The repository therefore has the scripts only: the `.ani`, the
+The dinosaur is copyright of Microsoft, and so are the themes made with
+it. The repository therefore has the scripts only: the `.ani`, the
 original themes and the copies are left out, and the README tells how to
 clone the three themes. For the same reason the tests do not use the
 dinosaur, but make their own small `.ani` files in 4 bits. Writing them
@@ -134,10 +134,33 @@ the order of the colours in the palette backwards, and my first test file
 had colour under the mask, which the script rightly drew black as an
 inverted pixel. That case got a test of its own.
 
+7. Any animated cursor
+----------------------
+
+Until then the script took one file, `dinosaur.ani`, and the suffix
+`-dino` was written in the code. When the cursors moved to a folder of
+their own, `animated/`, it made sense to take all of them: the script now
+reads every `.ani` there (or the files and folders given), and each one
+gives its own copy of every theme. The suffix comes from the name of the
+file, with spaces turned into `_`, so `dinosaur.ani` gives "Breeze
+Dark-dinosaur", and renaming the file is the way to choose another name.
+The project lost the "-dino" of its name at the same time.
+
+Two cases needed a rule. A damaged `.ani` should not stop the others, so
+it is skipped with a message, and the script ends with an error only after
+making the rest. And two files whose names give the same suffix
+(`Busy Cat.ani` and `Busy_Cat.ani`) would write over each other's themes,
+so the script refuses them before doing anything. My first test of that
+rule used `dino.ani` and `DINO.ani`, and it failed: those give `-dino` and
+`-DINO`, which are different names, and the script was right to accept
+them. The converted cursor is no longer left next to the `.ani`, but in a
+temporary folder. The cursors made from the dinosaur are the same, byte
+for byte, as before; only the names changed.
+
 Testing
 -------
 
-There are 12 tests, in two files, run in parallel by `tools/test.py`, each
+There are 13 tests, in two files, run in parallel by `tools/test.py`, each
 file in a process of its own. They check the reading of the `.ani` (frames,
 hotspot, times, `seq ` and `rate`, palette, mask and inverted pixels, and a
 file that is not an `.ani`), the Xcursor written at each size, the
@@ -145,11 +168,12 @@ premultiplied alpha, the SVG frames and their `metadata.json`, and the
 stand-in for `xcursorgen`. The rest is tested on small themes made in the
 test: the copies and their names with translations, the roles and aliases,
 a role that was a link, the scalable cursors, a theme with only sources,
-running twice, a foreign folder that must not be removed, and installing
-and uninstalling in a home folder made for the test.
+running twice, a foreign folder that must not be removed, a folder of
+several `.ani` files (one of them damaged, two giving the same suffix),
+and installing and uninstalling in a home folder made for the test.
 
 Besides the tests, the frames were drawn and looked at, `libXcursor` loaded
 every cursor made at every size, Inkscape rendered the SVG frames, the
 cursor made by the stand-in for Capitaine was compared byte for byte with a
 second run, and the three themes were installed and chosen in Plasma 6.8.
-The project has 9 files of code, about 1,000 lines.
+The project has 9 files of code, about 1,050 lines.

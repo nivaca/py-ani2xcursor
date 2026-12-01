@@ -1,12 +1,14 @@
-# py-ani2xcursor-dino 1.0.0: descripción
+# py-ani2xcursor 1.1.0: descripción
 
 ## Análisis
 
-py-ani2xcursor-dino convierte un cursor animado de Windows (`.ani`) en un
-cursor animado para KDE Plasma en Linux y lo pone, como cursor de espera y
-de progreso, en copias de temas de punteros ya existentes, con `-dino` al
-final del nombre. Nicolas Vaughan lo hizo el 1 de diciembre de 2026 para un
-cursor concreto: el dinosaurio que camina de los viejos temas de Windows.
+py-ani2xcursor convierte cursores animados de Windows (`.ani`) en cursores
+animados para KDE Plasma en Linux y pone cada uno, como cursor de espera y
+de progreso, en copias de temas de punteros ya existentes, que llevan al
+final del nombre el del cursor. Nicolas Vaughan lo hizo el 1 de diciembre
+de 2026 para un cursor concreto, el dinosaurio que camina de los viejos
+temas de Windows; por eso se llamó primero py-ani2xcursor-dino. En la
+versión 1.1.0 pasó a aceptar cualquier número de cursores.
 
 Los requisitos salieron de ahí. El cursor tenía que verse en Plasma 6 tal
 como era, con sus seis cuadros, sus tiempos y su punto activo, sin que el
@@ -19,7 +21,8 @@ sin riesgo, instalar los temas para el usuario y quitarlos después.
 ## Diseño
 
 El programa es un script, `ani2xcursor.py`, con tres partes. La primera
-lee el `.ani`: un archivo RIFF con una cabecera (`anih`), listas opcionales
+lee cada `.ani` de la carpeta `animated/` (o los archivos y carpetas que se
+le den): un archivo RIFF con una cabecera (`anih`), listas opcionales
 de tiempos (`rate`) y de orden (`seq `), y los cuadros, cada uno un `.cur`
 completo cuyo mapa de bits (1, 4, 8, 24 o 32 bits, con paleta y máscara
 AND) se decodifica a mano. El resultado es una lista de pasos, cada uno
@@ -32,8 +35,10 @@ de Plasma 6 (`cursors_scalable/`) son un SVG por cuadro y un
 `metadata.json` con el punto activo y el retardo.
 
 La tercera arma los temas. Busca en `pointers/orig/` las carpetas con
-`index.theme` y `cursors/`, copia cada una a `pointers/dist/` con el
-nombre del tema más `-dino`, cambia los dos roles y rehace sus alias. Un
+`index.theme` y `cursors/` y, por cada cursor, copia cada una a
+`pointers/dist/` con el nombre del tema más un sufijo, cambia los dos
+roles y rehace sus alias. El sufijo es el nombre del archivo `.ani`, con
+los espacios cambiados por `_`: `dinosaur.ani` da «Breeze Dark-dinosaur». Un
 archivo `.ani2xcursor` marca las carpetas hechas por el script, que nunca
 reemplaza ni borra una carpeta sin esa marca.
 
@@ -45,7 +50,16 @@ Capitaine Cursors desde sus fuentes, `xcursorgen.py` reemplaza a
 
 El script está escrito en Python 3.14 y solo usa la biblioteca estándar;
 `tools/xcursorgen.py` usa Pillow para leer los PNG. El proyecto tiene 9
-archivos de código y unas 1000 líneas.
+archivos de código y unas 1050 líneas.
+
+### Varios cursores
+
+Un `.ani` dañado no detiene a los demás: se salta con un aviso, y el
+script termina con error solo después de hacer el resto. Si dos archivos
+dan el mismo sufijo (`Busy Cat.ani` y `Busy_Cat.ani`), se escribirían uno
+encima del otro, así que el script se niega antes de hacer nada. El
+Xcursor de cada cursor se escribe en una carpeta temporal y se copia a
+cada tema.
 
 ### Escalado y píxeles invertidos
 
@@ -86,7 +100,7 @@ el activo.
 
 ## Validación
 
-Hay 12 pruebas en dos archivos, que `tools/test.py` corre en paralelo, cada
+Hay 13 pruebas en dos archivos, que `tools/test.py` corre en paralelo, cada
 archivo en un proceso propio. No usan el dinosaurio: hacen sus propios
 `.ani` de 4 bits. Comprueban la lectura del `.ani` (cuadros, punto activo,
 tiempos, `seq ` y `rate`, paleta, máscara, píxeles invertidos y un archivo
@@ -95,7 +109,8 @@ cuadros SVG y su `metadata.json`, y el sustituto de `xcursorgen`. Sobre
 temas pequeños hechos en la prueba revisan las copias y sus nombres con
 traducciones, los roles y alias, un rol que era un enlace, los cursores
 escalables, un tema con solo fuentes, la repetición, una carpeta ajena que
-no debe borrarse, y la instalación y desinstalación en una carpeta personal
+no debe borrarse, una carpeta con varios `.ani` (uno dañado y dos con el
+mismo sufijo), y la instalación y desinstalación en una carpeta personal
 hecha para la prueba.
 
 Aparte de las pruebas, los cuadros se dibujaron y revisaron a ojo,
@@ -114,13 +129,13 @@ temas.
 
 Fue desarrollado en Fedora 45, con Python 3.15, Inkscape 1.4.4 (AppImage) y
 KDE Plasma 6.8. El código está en GitHub
-(<https://github.com/nivaca/py-ani2xcursor-dino>) y en Codeberg
-(<https://codeberg.org/nivaca/py-ani2xcursor-dino>). No tiene paquetes: se
-clona el repositorio, se clonan los temas en `pointers/orig/`, se pone el
-`.ani` junto al script y se corre `python3 ani2xcursor.py --install`. Los
+(<https://github.com/nivaca/py-ani2xcursor>) y en Codeberg
+(<https://codeberg.org/nivaca/py-ani2xcursor>). No tiene paquetes: se
+clona el repositorio, se clonan los temas en `pointers/orig/`, se ponen los
+`.ani` en `animated/` y se corre `python3 ani2xcursor.py --install`. Los
 temas instalados quedan en `~/.local/share/icons`, con un enlace en
 `~/.icons`; el tema activo se elige en Preferencias del sistema →
-Apariencia → Cursores. El `.ani` no está en el repositorio, porque los
-derechos del dinosaurio son de Microsoft.
+Apariencia → Cursores. Los `.ani` no están en el repositorio, porque los
+derechos de casi todos, el dinosaurio entre ellos, son de Microsoft.
 
 Contacto: nicolasvaughan@proton.me
