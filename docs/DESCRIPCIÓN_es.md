@@ -1,4 +1,4 @@
-# py-ani2xcursor 1.1.0: descripción
+# py-ani2xcursor 1.2.0: descripción
 
 ## Análisis
 
@@ -8,7 +8,8 @@ de progreso, en copias de temas de punteros ya existentes, que llevan al
 final del nombre el del cursor. Nicolas Vaughan lo hizo el 1 de diciembre
 de 2026 para un cursor concreto, el dinosaurio que camina de los viejos
 temas de Windows; por eso se llamó primero py-ani2xcursor-dino. En la
-versión 1.1.0 pasó a aceptar cualquier número de cursores.
+versión 1.1.0 pasó a aceptar cualquier número de cursores, y en la 1.2.0,
+la primera publicada como versión, a dejar elegir cuáles se convierten.
 
 Los requisitos salieron de ahí. El cursor tenía que verse en Plasma 6 tal
 como era, con sus seis cuadros, sus tiempos y su punto activo, sin que el
@@ -21,13 +22,15 @@ sin riesgo, instalar los temas para el usuario y quitarlos después.
 ## Diseño
 
 El programa es un script, `ani2xcursor.py`, con tres partes. La primera
-lee cada `.ani` de la carpeta `animated/` (o los archivos y carpetas que se
-le den): un archivo RIFF con una cabecera (`anih`), listas opcionales
-de tiempos (`rate`) y de orden (`seq `), y los cuadros, cada uno un `.cur`
-completo. Sus imágenes, mapas de bits (1, 4, 8, 24 o 32 bits, con paleta y
-máscara AND) o PNG, se decodifican a mano, y un cuadro conserva todos los
-tamaños que traiga. El resultado es una lista de pasos, cada uno
-con su cuadro en ARGB y su retardo en milisegundos.
+elige y lee los `.ani`: los de la carpeta `animated/` que se nombren (o
+todos, menos los excluidos, o los elegidos en un menú numerado), o los
+archivos y carpetas que se le den. Cada uno es un archivo RIFF con una
+cabecera (`anih`), listas opcionales de tiempos (`rate`) y de orden (`seq
+`), y los cuadros, cada uno un `.cur` completo. Sus imágenes, mapas de
+bits (1, 4, 8, 24 o 32 bits, con paleta y máscara AND) o PNG, se
+decodifican a mano, y un cuadro conserva todos los tamaños que traiga. El
+resultado es una lista de pasos, cada uno con su cuadro en ARGB y su
+retardo en milisegundos.
 
 La segunda escribe el cursor en dos formatos. El Xcursor, el formato
 clásico, lleva cada cuadro en tres tamaños nominales, 24, 36 y 48, con
@@ -50,8 +53,17 @@ Capitaine Cursors desde sus fuentes, `xcursorgen.py` reemplaza a
 ## Implementación
 
 El script está escrito en Python 3.14 y solo usa la biblioteca estándar;
-`tools/xcursorgen.py` usa Pillow para leer los PNG. El proyecto tiene 9
-archivos de código y unas 1300 líneas.
+`tools/xcursorgen.py` usa Pillow para leer los PNG. El proyecto tiene 13
+archivos de código y unas 2200 líneas.
+
+### Elección de los cursores
+
+Un nombre se busca primero entre los `.ani` de `animated/`, sin importar
+mayúsculas ni la extensión, y solo después como ruta. `--list` muestra
+cada cursor con sus cuadros, su duración, sus tamaños y el sufijo de sus
+temas. `--choose` necesita una terminal, y sin ella termina con un aviso.
+La marca de cada tema guarda su cursor, y así `--uninstall NOMBRE` quita
+solo los temas de ese cursor.
 
 ### Cuadros PNG y varios tamaños
 
@@ -114,7 +126,7 @@ el activo.
 
 ## Validación
 
-Hay 17 pruebas en dos archivos, que `tools/test.py` corre en paralelo, cada
+Hay 24 pruebas en tres archivos, que `tools/test.py` corre en paralelo, cada
 archivo en un proceso propio. No usan el dinosaurio: hacen sus propios
 `.ani` de 4 bits. Comprueban la lectura del `.ani` (cuadros, punto activo,
 tiempos, `seq ` y `rate`, paleta, máscara, píxeles invertidos y un archivo
@@ -127,7 +139,12 @@ traducciones, los roles y alias, un rol que era un enlace, los cursores
 escalables, un tema con solo fuentes, la repetición, una carpeta ajena que
 no debe borrarse, una carpeta con varios `.ani` (uno dañado y dos con el
 mismo sufijo), y la instalación y desinstalación en una carpeta personal
-hecha para la prueba.
+hecha para la prueba, de todo o por cursor. Otras prueban la elección de
+cursores (nombres, exclusiones, repetidos, desconocidos, las respuestas del
+menú, `--list` y `--choose` sin terminal) y el empaquetado: la misma
+versión en el script, el spec, los registros de cambios y esta
+descripción, y la firma de una versión con una clave desechable en un
+`GNUPGHOME` temporal.
 
 Aparte de las pruebas, los cuadros se dibujaron y revisaron a ojo,
 `libXcursor` cargó cada cursor en cada tamaño, Inkscape dibujó los cuadros
@@ -150,9 +167,13 @@ temas.
 Fue desarrollado en Fedora 45, con Python 3.15, Inkscape 1.4.4 (AppImage) y
 KDE Plasma 6.8. El código está en GitHub
 (<https://github.com/nivaca/py-ani2xcursor>) y en Codeberg
-(<https://codeberg.org/nivaca/py-ani2xcursor>). No tiene paquetes: se
-clona el repositorio, se clonan los temas en `pointers/orig/`, se ponen los
-`.ani` en `animated/` y se corre `python3 ani2xcursor.py --install`. Los
+(<https://codeberg.org/nivaca/py-ani2xcursor>). Cada versión trae un RPM
+firmado para Fedora (`sudo rpm --import RPM-GPG-KEY-py-ani2xcursor`, luego
+`sudo dnf install` del RPM), que instala la orden `ani2xcursor`; trabaja
+con las carpetas `animated/` y `pointers/` de la carpeta actual. También se
+puede clonar el repositorio, clonar los temas en `pointers/orig/`, poner
+los `.ani` en `animated/` y correr `python3 ani2xcursor.py --install`.
+Todos los archivos de una versión van firmados, con `SHA256SUMS`. Los
 temas instalados quedan en `~/.local/share/icons`, con un enlace en
 `~/.icons`; el tema activo se elige en Preferencias del sistema →
 Apariencia → Cursores. Los `.ani` no están en el repositorio, porque los

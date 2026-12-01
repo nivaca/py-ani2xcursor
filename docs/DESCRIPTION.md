@@ -7,7 +7,7 @@ progress cursors, into copies of existing pointer themes, named after the
 cursor. Nicolas Vaughan made it on 1 December 2026, in one day. It began
 with a single cursor, the walking dinosaur of the old Windows themes,
 which I wanted to see again on my own desktop, and was first called
-py-ani2xcursor-dino. Here I explain how it was made, in eight stages.
+py-ani2xcursor-dino. Here I explain how it was made, in nine stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The script uses only the standard library of Python; the helper
@@ -188,22 +188,59 @@ the frames showed the spinner in the upper left part of the image, around
 32,32: the hotspot was right as it was, and the declared width means
 nothing. It is now read in pixels of the image, always.
 
+9. Choosing the cursors, and a release
+--------------------------------------
+
+With six cursors in `animated/`, converting all of them every time made
+eighteen themes, when one or two were wanted. The cursors can now be
+chosen: by name (`ani2xcursor dinosaur bibata`, in any case, with or
+without `.ani`), by leaving some out (`--exclude clock`), or from a
+numbered menu (`--choose`) that takes numbers, ranges, names or `all`.
+`--list` shows each cursor with its frames, its length, its sizes and the
+name its themes will get, so the names are known before choosing. A name
+of `animated/` is looked for before a path, so that a file of the same
+name in the current folder does not take its place. `--uninstall` takes
+names as well: the marker of each theme now records its cursor, and the
+older markers, which do not, are matched by the end of the folder name.
+
+The menu needs a terminal, and it stops with a message when there is none,
+rather than waiting for an answer that cannot come. I tried it through a
+pseudo-terminal made with Python's `pty` module, since `script` is not
+installed here.
+
+This version is also the first release. It follows the rules of my other
+projects: an RPM, signed with the key of all of them and checked with
+`rpmkeys` in a database that holds only the published key; the source as
+`.tar.gz` and `.zip`; a detached signature of every file and of
+`SHA256SUMS`, checked with `gpg` in a temporary home that holds only that
+key; and a signed tag. `tools/release.py` does it all and publishes on
+GitHub and on Codeberg, through Codeberg's API. Installed from the RPM,
+the script is `/usr/bin/ani2xcursor`, where there is no `animated/` beside
+it, so it then works on the folders of the current directory.
+
 Testing
 -------
 
-There are 17 tests, in two files, run in parallel by `tools/test.py`, each
-file in a process of its own. They check the reading of the `.ani` (frames,
-hotspot, times, `seq ` and `rate`, palette, mask and inverted pixels, and a
-file that is not an `.ani`), PNG frames with every filter and with a
-palette, frames with several sizes and the choice among them, the
-reduction by averaging, the Xcursor written at each size, the
+There are 24 tests, in three files, run in parallel by `tools/test.py`,
+each file in a process of its own. They check the reading of the `.ani`
+(frames, hotspot, times, `seq ` and `rate`, palette, mask and inverted
+pixels, and a file that is not an `.ani`), PNG frames with every filter
+and with a palette, frames with several sizes and the choice among them,
+the reduction by averaging, the Xcursor written at each size, the
 premultiplied alpha, the SVG frames (as rectangles and as embedded PNG)
-and their `metadata.json`, and the stand-in for `xcursorgen`. The rest is tested on small themes made in the
-test: the copies and their names with translations, the roles and aliases,
-a role that was a link, the scalable cursors, a theme with only sources,
-running twice, a foreign folder that must not be removed, a folder of
-several `.ani` files (one of them damaged, two giving the same suffix),
-and installing and uninstalling in a home folder made for the test.
+and their `metadata.json`, and the stand-in for `xcursorgen`. Others check
+the choice of cursors (names, exclusions, repeated names, unknown names,
+the answers of the menu, `--list`, and `--choose` without a terminal), and
+the packaging: the same version in the script, the spec, the changelogs
+and the description, the published key against the pinned one, and the
+signing of a release with a throwaway key in a temporary `GNUPGHOME`,
+which must fail with any other public key. The rest is tested on small
+themes made in the test: the copies and their names with translations, the
+roles and aliases, a role that was a link, the scalable cursors, a theme
+with only sources, running twice, a foreign folder that must not be
+removed, a folder of several `.ani` files (one of them damaged, two giving
+the same suffix), and installing and uninstalling in a home folder made
+for the test, all or by cursor.
 
 Besides the tests, the frames were drawn and looked at, `libXcursor` loaded
 every cursor made at every size, Inkscape rendered the SVG frames, the
@@ -211,4 +248,5 @@ cursor made by the stand-in for Capitaine was compared byte for byte with a
 second run, and the three themes were installed and chosen in Plasma 6.8.
 The six cursors of stage 8 were drawn frame by frame, with their hotspots,
 and all eighteen themes made from them were loaded by `libXcursor` at
-every size. The project has 9 files of code, about 1,300 lines.
+every size. The RPM was built and its `%check` ran all the tests. The
+project has 13 files of code, about 2,200 lines.

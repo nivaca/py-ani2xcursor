@@ -9,3 +9,7 @@
 /pointers/dist/
 
 __pycache__/
+
+# Lo que hace una versión
+/build/
+/dist/

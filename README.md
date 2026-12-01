@@ -83,25 +83,47 @@ Use
 ---
 
 ```
-python3 ani2xcursor.py [ANI ...] [--orig ORIG] [--dist DIST] [--install | --uninstall]
+python3 ani2xcursor.py [CURSOR ...] [-x CURSOR] [--choose] [--list]
+                       [--orig ORIG] [--dist DIST] [--install | --uninstall]
 ```
 
-| Option        | What it does                                                          |
-| :------------ | :-------------------------------------------------------------------- |
-| `ANI ...`     | `.ani` files, or folders holding them (default: `animated/`)          |
-| `--orig ORIG` | folder with the original themes (default: `pointers/orig`)            |
-| `--dist DIST` | folder for the new themes (default: `pointers/dist`)                  |
-| `--install`   | also install the new themes for Plasma                                |
-| `--uninstall` | remove the themes that `--install` installed, and do nothing else     |
-| `--version`   | show the version                                                      |
+| Option            | What it does                                                         |
+| :---------------- | :------------------------------------------------------------------- |
+| `CURSOR ...`      | the cursors to convert: names of files in `animated/` (`dinosaur`, `bibata`), or paths of `.ani` files or folders; all of `animated/` if none is given |
+| `-x`, `--exclude` | leave out a cursor (can be repeated)                                 |
+| `--choose`        | choose the cursors from a numbered menu                              |
+| `--list`          | list the cursors in `animated/`, and do nothing else                 |
+| `--animated DIR`  | the folder of the cursors (default: `animated/`)                     |
+| `--orig ORIG`     | folder with the original themes (default: `pointers/orig`)           |
+| `--dist DIST`     | folder for the new themes (default: `pointers/dist`)                 |
+| `--install`       | also install the new themes for Plasma                               |
+| `--uninstall`     | remove the themes that `--install` installed (only those of the cursors named, if any), and do nothing else |
+| `--version`       | show the version                                                     |
 
-So, usually:
+### Choosing the cursors
+
+`--list` shows what is in `animated/`:
 
 ```
-python3 ani2xcursor.py --install
+$ python3 ani2xcursor.py --list
+bibata     54 steps, 1.8 s, 32/48/64/96 px, themes named ...-bibata
+capitaine  23 steps, 0.8 s, 32 px, themes named ...-capitaine
+dinosaur   6 steps, 0.8 s, 32 px, themes named ...-dinosaur
 ```
 
-and then choose a theme in System Settings → Appearance → Cursors, or with
+Then name the ones wanted, in any case and with or without `.ani`, or leave
+some out, or pick them from a menu:
+
+```
+python3 ani2xcursor.py dinosaur bibata --install
+python3 ani2xcursor.py --exclude clock --install
+python3 ani2xcursor.py --choose --install
+```
+
+The menu takes numbers, ranges such as `2-4`, names, or `all`. With no
+cursor named, every `.ani` in `animated/` is converted.
+
+Then choose a theme in System Settings → Appearance → Cursors, or with
 `plasma-apply-cursortheme Breeze_Dark-dinosaur`. Launching a program shows
 the cursor.
 
@@ -113,9 +135,24 @@ damaged `.ani` is skipped with a message, and the others are still made.
 `--install` copies each theme to `~/.local/share/icons` and makes a link to
 it in `~/.icons`, because the cursor settings of Plasma 6 look for themes in
 `~/.icons` and `/usr/share/icons`, but not in `~/.local/share/icons`.
-`--uninstall` removes both, for every theme the script installed. The
+`--uninstall` removes both, for every theme the script installed, or, with
+cursors named (`--uninstall clock`), only for the themes of those. The
 script marks the folders it makes with a file `.ani2xcursor`, and it never
 replaces or removes a folder without that mark.
+
+### Installed from the RPM
+
+Each release has a signed RPM for Fedora. Import the key, then install:
+
+```
+sudo rpm --import RPM-GPG-KEY-py-ani2xcursor
+sudo dnf install ./py-ani2xcursor-1.2.0-1.fc45.noarch.rpm
+```
+
+The command is then `ani2xcursor`, and it works on the folders
+`animated/` and `pointers/` of the current directory (in a copy of the
+source, it uses those next to the script). Every file of a release is
+signed, with `SHA256SUMS`; see [packaging/RELEASING.md](packaging/RELEASING.md).
 
 Tests
 -----
@@ -125,7 +162,8 @@ python3 tools/test.py
 ```
 
 runs the tests, each test file in a process of its own and in parallel.
-The tests make their own small `.ani` files.
+The tests make their own small `.ani` files, and the test of the signing
+uses a throwaway key in a temporary folder.
 
 License
 -------

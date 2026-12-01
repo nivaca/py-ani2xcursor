@@ -35,12 +35,16 @@ KDE Plasma uses). For each .ani, every pointer set found in pointers/orig
 gets a copy in pointers/dist, named after the .ani ("Breeze Dark-dinosaur"
 for dinosaur.ani), with that cursor as the busy and progress cursors."""
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 HERE = Path(__file__).resolve().parent
 
+# En una copia del código, animated/ y pointers/ están junto al script;
+# instalado (/usr/bin/ani2xcursor), se usan los de la carpeta actual
+BASE = HERE if (HERE / "animated").is_dir() else Path.cwd()
+
 # Por omisión se leen todos los .ani de esta carpeta
-ANIMATED = HERE / "animated"
+ANIMATED = BASE / "animated"
 
 # Archivo que marca una carpeta como hecha por este script
 MARKER = ".ani2xcursor"
@@ -562,7 +566,9 @@ def make_variant(theme: Path, cursor_file: Path, anim, root: Path, suffix: str) 
                 remove(scalable / alias)
                 (scalable / alias).symlink_to(role)
 
-    (out / MARKER).write_text(f"Made by ani2xcursor.py from {theme}\n", encoding="utf-8")
+    # La marca guarda también el cursor, para --uninstall NOMBRE
+    (out / MARKER).write_text(f"Made by ani2xcursor.py from {theme}\ncursor: {suffix}\n",
+                              encoding="utf-8")
     print(f"{out.relative_to(root.parent)}  ({name})")
     return out
 
@@ -600,10 +606,23 @@ def current_cursor_theme() -> str:
     return cfg.get("Mouse", "cursorTheme", fallback="")
 
 
-def uninstall() -> None:
-    """Remove every set this script installed, and its link in ~/.icons."""
+def made_with(theme: Path, suffix: str) -> bool:
+    """¿Se hizo este tema con el cursor de ese sufijo?"""
+    marker = (theme / MARKER).read_text(encoding="utf-8", errors="replace")
+    if "\ncursor: " in marker:
+        return f"\ncursor: {suffix}\n" in marker
+    # Older markers name no cursor: go by the folder name
+    return theme.name.endswith(suffix)
+
+
+def uninstall(names: list[str]) -> None:
+    """Remove the sets this script installed (only those of the cursors
+    named, if any), and their links in ~/.icons."""
     # Solo las carpetas con la marca; nada más se toca
     ours = sorted(p.parent for p in ICONS.glob(f"*/{MARKER}")) if ICONS.is_dir() else []
+    if names:
+        suffixes = [suffix_for(Path(n)) for n in names]
+        ours = [t for t in ours if any(made_with(t, s) for s in suffixes)]
     if not ours:
         print(f"Nothing to uninstall in {ICONS}.")
         return
@@ -636,31 +655,151 @@ def ani_files(paths: list[Path]) -> list[Path]:
     return found
 
 
+def find_name(name: str, available: list[Path]) -> Path | None:
+    """El .ani con ese nombre (con o sin .ani, sin importar mayúsculas)."""
+    for ani in available:
+        if name.lower() in (ani.stem.lower(), ani.name.lower(), folder_name(ani.stem).lower()):
+            return ani
+    return None
+
+
+def by_name(name: str, available: list[Path], folder: Path) -> Path:
+    """Como find_name, pero sale con un error si no hay ese cursor."""
+    found = find_name(name, available)
+    if found:
+        return found
+    names = ", ".join(a.stem for a in available) or "none"
+    sys.exit(f"No cursor named {name!r} in {folder}. Available: {names}.")
+
+
+def select(items: list[str], exclude: list[str], folder: Path) -> list[Path]:
+    """Los .ani elegidos: nombres de animated/, archivos o carpetas; todos los
+    de animated/ si no se nombra ninguno; menos los excluidos."""
+    available = ani_files([folder]) if folder.is_dir() else []
+    chosen: list[Path] = []
+    for item in items or [str(folder)]:
+        path = Path(item)
+        # A name in animated/ comes first; then a file or folder that exists
+        named = find_name(item, available)
+        if named:
+            chosen.append(named)
+        elif path.exists():
+            chosen += ani_files([path])
+        else:
+            chosen.append(by_name(item, available, folder))
+    for name in exclude:
+        skip = by_name(name, chosen, folder)
+        chosen = [a for a in chosen if a != skip]
+    # Sin repetir, en el orden dado
+    unique: list[Path] = []
+    for ani in chosen:
+        if ani.resolve() not in [u.resolve() for u in unique]:
+            unique.append(ani)
+    return unique
+
+
+def describe(ani: Path) -> str:
+    """One line about a cursor: steps, length, sizes, and its theme suffix."""
+    try:
+        anim = read_ani(ani)
+    except SystemExit as err:
+        return f"unreadable ({err})"
+    first = anim[0][0]
+    sizes = sorted({f.width for f in [first, *first.others]})
+    total = sum(d for _, d in anim) / 1000
+    return (f"{len(anim)} steps, {total:.1f} s, {'/'.join(map(str, sizes))} px, "
+            f"themes named ...{suffix_for(ani)}")
+
+
+def list_cursors(folder: Path) -> None:
+    """Lista los .ani de animated/ (--list)."""
+    available = ani_files([folder]) if folder.is_dir() else []
+    if not available:
+        print(f"No .ani files in {folder}.")
+        return
+    width = max(len(a.stem) for a in available)
+    for ani in available:
+        print(f"{ani.stem:{width}}  {describe(ani)}")
+
+
+def parse_choice(answer: str, available: list[Path]) -> list[Path]:
+    """Lee la respuesta del menú: números, rangos (2-4), nombres o «all»."""
+    picked: list[Path] = []
+    for word in answer.replace(",", " ").split():
+        if word.lower() == "all":
+            return list(available)
+        if "-" in word and all(part.isdigit() for part in word.split("-", 1)):
+            lo, hi = map(int, word.split("-", 1))
+            numbers = range(lo, hi + 1)
+        elif word.isdigit():
+            numbers = [int(word)]
+        else:
+            # Ni número ni rango: un nombre
+            picked.append(by_name(word, available, ANIMATED))
+            continue
+        for n in numbers:
+            if not 1 <= n <= len(available):
+                sys.exit(f"No cursor number {n}; there are {len(available)}.")
+            picked.append(available[n - 1])
+    return picked
+
+
+def choose(candidates: list[Path]) -> list[Path]:
+    """Ask which cursors to use, with a numbered menu (--choose)."""
+    if not sys.stdin.isatty():
+        sys.exit("--choose needs a terminal; name the cursors instead.")
+    for i, ani in enumerate(candidates, 1):
+        print(f"{i:3}. {ani.stem}  ({describe(ani)})")
+    try:
+        answer = input("Cursors to convert (numbers, ranges like 2-4, names, or all): ")
+    except EOFError:
+        answer = ""
+    picked = parse_choice(answer, candidates)
+    if not picked:
+        sys.exit("No cursor chosen.")
+    return picked
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=HELP)
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
-    parser.add_argument("ani", nargs="*", type=Path,
-                        help=".ani files, or folders holding them (default: animated/)")
-    parser.add_argument("--orig", type=Path, default=HERE / "pointers/orig",
+    parser.add_argument("cursors", nargs="*", metavar="CURSOR",
+                        help="cursors to convert: names of .ani files in animated/ "
+                             "(dinosaur, bibata...), or paths of .ani files or folders "
+                             "(default: every .ani in animated/)")
+    parser.add_argument("--animated", type=Path, default=ANIMATED,
+                        help="folder of the animated cursors (default: animated/)")
+    parser.add_argument("-x", "--exclude", action="append", default=[], metavar="CURSOR",
+                        help="leave out this cursor (can be repeated)")
+    parser.add_argument("--choose", action="store_true",
+                        help="choose the cursors from a numbered menu")
+    parser.add_argument("--list", action="store_true",
+                        help="list the cursors in animated/ and do nothing else")
+    parser.add_argument("--orig", type=Path, default=BASE / "pointers/orig",
                         help="folder with the original pointer sets (default: pointers/orig)")
-    parser.add_argument("--dist", type=Path, default=HERE / "pointers/dist",
+    parser.add_argument("--dist", type=Path, default=BASE / "pointers/dist",
                         help="folder for the new sets (default: pointers/dist)")
     # Instalar y desinstalar se excluyen
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--install", action="store_true",
                        help="also install the new sets for Plasma (~/.local/share/icons, linked from ~/.icons)")
     group.add_argument("--uninstall", action="store_true",
-                       help="remove the sets installed by --install "
-                            "(nothing else is done)")
+                       help="remove the sets installed by --install; with cursors named, "
+                            "only theirs (nothing else is done)")
     args = parser.parse_args()
 
+    if args.list:
+        list_cursors(args.animated)
+        return
     if args.uninstall:
-        uninstall()
+        uninstall(args.cursors)
         return
 
-    anis = ani_files(args.ani or [ANIMATED])
+    anis = select(args.cursors, args.exclude, args.animated)
+    if args.choose:
+        anis = choose(anis)
     if not anis:
-        sys.exit(f"No .ani files in {', '.join(map(str, args.ani or [ANIMATED]))}.")
+        sys.exit("No .ani files to convert.")
     # Two files with the same name (a.ani, A.ANI) would share their sets
     suffixes = [suffix_for(a) for a in anis]
     for s in set(suffixes):

@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from helpers import ROOT, make_ani
+from helpers import ROOT, load, make_ani
 
 
 def make_theme(root: Path, folder: str, name: str, scalable=False) -> Path:
@@ -54,6 +54,13 @@ class Variants(unittest.TestCase):
         env = dict(os.environ, HOME=str(self.home))
         return subprocess.run(
             [sys.executable, ROOT / "ani2xcursor.py", self.tmp / "dino.ani",
+             "--orig", self.orig, "--dist", self.dist, *args],
+            env=env, capture_output=True, text=True, check=True).stdout
+
+    def run_script_with(self, cursor, *args):
+        env = dict(os.environ, HOME=str(self.home))
+        return subprocess.run(
+            [sys.executable, ROOT / "ani2xcursor.py", cursor,
              "--orig", self.orig, "--dist", self.dist, *args],
             env=env, capture_output=True, text=True, check=True).stdout
 
@@ -137,11 +144,80 @@ class Variants(unittest.TestCase):
         # Instalar de nuevo no falla
         self.run_script("--install")
 
+        # Uninstalling by name leaves the other cursor's themes
+        make_ani(self.tmp / "cat.ani")
+        self.run_script_with(self.tmp / "cat.ani", "--install")
+        # An older marker names no cursor: the folder name decides
+        (icons / "Plain_Set-dino/.ani2xcursor").write_text("Made by ani2xcursor.py\n")
+        self.run_script_with("dino", "--uninstall")
+        self.assertEqual(sorted(p.name for p in icons.iterdir()), ["Plain_Set-cat", "Svg-Set-cat"])
+        self.run_script_with(self.tmp / "dino.ani", "--install")
+
         (self.home / ".config/kcminputrc").write_text("[Mouse]\ncursorTheme=Svg-Set-dino\n")
-        out = self.run_script("--uninstall")
+        # Sin nombres, --uninstall quita todo lo instalado
+        env = dict(os.environ, HOME=str(self.home))
+        out = subprocess.run([sys.executable, ROOT / "ani2xcursor.py", "--uninstall"],
+                             env=env, capture_output=True, text=True, check=True).stdout
         self.assertIn("was the active cursor theme", out)
         self.assertEqual(sorted(p.name for p in legacy.iterdir()), ["Other"])
         self.assertEqual(list(icons.iterdir()), [])
+
+
+class Selection(unittest.TestCase):
+    """Choosing which cursors of animated/ are converted."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.a2x = load("ani2xcursor", ROOT / "ani2xcursor.py")
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.anim = self.tmp / "animated"
+        self.anim.mkdir()
+        for name in ("bibata", "Busy Cat", "dinosaur"):
+            make_ani(self.anim / f"{name}.ani")
+
+    def names(self, paths):
+        return [p.stem for p in paths]
+
+    def test_select(self):
+        select = self.a2x.select
+        # Sin nombres: todos, en orden alfabético
+        self.assertEqual(self.names(select([], [], self.anim)), ["Busy Cat", "bibata", "dinosaur"])
+        # Names in the order given, any case, with or without .ani, or as suffix
+        self.assertEqual(self.names(select(["DINOSAUR", "bibata.ani", "Busy_Cat"], [], self.anim)),
+                         ["dinosaur", "bibata", "Busy Cat"])
+        self.assertEqual(self.names(select([], ["bibata", "Busy Cat"], self.anim)), ["dinosaur"])
+        # Repeated names count once; a path outside animated/ also works
+        other = self.tmp / "other.ani"
+        make_ani(other)
+        self.assertEqual(self.names(select(["dinosaur", "dinosaur", str(other)], [], self.anim)),
+                         ["dinosaur", "other"])
+        with self.assertRaises(SystemExit) as err:
+            select(["hourglass"], [], self.anim)
+        self.assertIn("Available: Busy Cat, bibata, dinosaur", str(err.exception))
+
+    def test_menu_answers(self):
+        available = self.a2x.select([], [], self.anim)
+        parse = self.a2x.parse_choice
+        self.assertEqual(self.names(parse("3 1", available)), ["dinosaur", "Busy Cat"])
+        self.assertEqual(self.names(parse("1-2, dinosaur", available)), ["Busy Cat", "bibata", "dinosaur"])
+        self.assertEqual(len(parse("all", available)), 3)
+        self.assertEqual(parse("", available), [])
+        with self.assertRaises(SystemExit):
+            parse("4", available)
+
+    def test_list_and_choose_without_terminal(self):
+        run = lambda *a: subprocess.run([sys.executable, ROOT / "ani2xcursor.py",
+                                         "--animated", self.anim, *a],
+                                        capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        out = run("--list").stdout
+        self.assertIn("Busy Cat", out)
+        self.assertIn("themes named ...-Busy_Cat", out)
+        r = run("--choose")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("needs a terminal", r.stderr)
 
 
 if __name__ == "__main__":

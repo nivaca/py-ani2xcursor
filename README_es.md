@@ -86,27 +86,49 @@ Uso
 ---
 
 ```
-python3 ani2xcursor.py [ANI ...] [--orig ORIG] [--dist DIST] [--install | --uninstall]
+python3 ani2xcursor.py [CURSOR ...] [-x CURSOR] [--choose] [--list]
+                       [--orig ORIG] [--dist DIST] [--install | --uninstall]
 ```
 
-| Opción        | Qué hace                                                                 |
-| :------------ | :----------------------------------------------------------------------- |
-| `ANI ...`     | archivos `.ani`, o carpetas que los contienen (por omisión, `animated/`) |
-| `--orig ORIG` | carpeta con los temas originales (por omisión, `pointers/orig`)          |
-| `--dist DIST` | carpeta de los temas nuevos (por omisión, `pointers/dist`)               |
-| `--install`   | además instala los temas nuevos para Plasma                              |
-| `--uninstall` | quita los temas que instaló `--install`, y nada más                      |
-| `--version`   | muestra la versión                                                       |
+| Opción            | Qué hace                                                             |
+| :---------------- | :------------------------------------------------------------------- |
+| `CURSOR ...`      | los cursores que se convierten: nombres de archivos de `animated/` (`dinosaur`, `bibata`), o rutas de archivos `.ani` o de carpetas; todos los de `animated/` si no se da ninguno |
+| `-x`, `--exclude` | deja fuera un cursor (se puede repetir)                              |
+| `--choose`        | elige los cursores en un menú numerado                               |
+| `--list`          | muestra los cursores de `animated/`, y nada más                      |
+| `--animated DIR`  | la carpeta de los cursores (por omisión, `animated/`)                |
+| `--orig ORIG`     | carpeta con los temas originales (por omisión, `pointers/orig`)      |
+| `--dist DIST`     | carpeta de los temas nuevos (por omisión, `pointers/dist`)           |
+| `--install`       | además instala los temas nuevos para Plasma                          |
+| `--uninstall`     | quita los temas que instaló `--install` (solo los de los cursores nombrados, si se nombra alguno), y nada más |
+| `--version`       | muestra la versión                                                   |
 
-Lo normal es, pues:
+### Elegir los cursores
+
+`--list` muestra lo que hay en `animated/`:
 
 ```
-python3 ani2xcursor.py --install
+$ python3 ani2xcursor.py --list
+bibata     54 steps, 1.8 s, 32/48/64/96 px, themes named ...-bibata
+capitaine  23 steps, 0.8 s, 32 px, themes named ...-capitaine
+dinosaur   6 steps, 0.8 s, 32 px, themes named ...-dinosaur
 ```
 
-y luego elegir un tema en Preferencias del sistema → Apariencia → Cursores,
-o con `plasma-apply-cursortheme Breeze_Dark-dinosaur`. Al abrir un programa
-aparece el cursor.
+Luego se nombran los que se quieren, con mayúsculas o minúsculas y con o
+sin `.ani`, o se dejan algunos fuera, o se eligen en un menú:
+
+```
+python3 ani2xcursor.py dinosaur bibata --install
+python3 ani2xcursor.py --exclude clock --install
+python3 ani2xcursor.py --choose --install
+```
+
+El menú acepta números, rangos como `2-4`, nombres o `all`. Si no se
+nombra ningún cursor, se convierten todos los `.ani` de `animated/`.
+
+Después se elige un tema en Preferencias del sistema → Apariencia →
+Cursores, o con `plasma-apply-cursortheme Breeze_Dark-dinosaur`. Al abrir
+un programa aparece el cursor.
 
 El nombre que se añade a los temas es el del archivo `.ani`, con los
 espacios cambiados por `_`: `Busy Cat.ani` da «Breeze Dark-Busy_Cat». Para
@@ -118,8 +140,24 @@ aviso, y los demás se hacen igual.
 `~/.icons`, porque las preferencias de cursores de Plasma 6 buscan temas en
 `~/.icons` y en `/usr/share/icons`, pero no en `~/.local/share/icons`.
 `--uninstall` quita las dos cosas, para todos los temas que instaló el
-script. El script marca las carpetas que hace con un archivo `.ani2xcursor`,
-y nunca reemplaza ni borra una carpeta sin esa marca.
+script o, si se nombran cursores (`--uninstall clock`), solo para los temas
+de esos. El script marca las carpetas que hace con un archivo
+`.ani2xcursor`, y nunca reemplaza ni borra una carpeta sin esa marca.
+
+### Instalado desde el RPM
+
+Cada versión trae un RPM firmado para Fedora. Se importa la clave y se
+instala:
+
+```
+sudo rpm --import RPM-GPG-KEY-py-ani2xcursor
+sudo dnf install ./py-ani2xcursor-1.2.0-1.fc45.noarch.rpm
+```
+
+La orden es entonces `ani2xcursor`, y trabaja con las carpetas `animated/`
+y `pointers/` de la carpeta actual (en una copia del código, usa las que
+están junto al script). Todos los archivos de una versión van firmados,
+con `SHA256SUMS`; ver [packaging/RELEASING.md](packaging/RELEASING.md).
 
 Pruebas
 -------
@@ -129,7 +167,8 @@ python3 tools/test.py
 ```
 
 corre las pruebas, cada archivo en un proceso propio y en paralelo. Las
-pruebas hacen sus propios `.ani` pequeños.
+pruebas hacen sus propios `.ani` pequeños, y la de la firma usa una clave
+desechable en una carpeta temporal.
 
 Licencia
 --------
