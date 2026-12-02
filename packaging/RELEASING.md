@@ -25,10 +25,9 @@
    checks each signature with `gpg --verify` in a temporary `GNUPGHOME`
    holding only the published key (`tools/sign_release.py`); tags
    `vVERSION`, signed, and checks the tag (`git tag --verify`); pushes
-   `main` and the tag to GitHub (`origin`) and Codeberg (`codeberg`); and
-   makes the release on both, with the files, their signatures,
-   `SHA256SUMS` and the public key. Codeberg is reached through its API
-   (`tools/codeberg.py`), never `tea`. `--dry-run` only shows the steps.
+   `main` and the tag to GitHub (`origin`); and makes the release there,
+   with the files, their signatures, `SHA256SUMS` and the public key.
+   `--dry-run` only shows the steps.
 
    Everything is made in `build/release/`, which is deleted at the end;
    `dist/` keeps only the newest `.rpm`, `.tar.gz` and `.zip`.

@@ -54,8 +54,8 @@ Capitaine Cursors desde sus fuentes, `xcursorgen.py` reemplaza a
 ## Implementación
 
 El script está escrito en Python 3.14 y solo usa la biblioteca estándar;
-`tools/xcursorgen.py` usa Pillow para leer los PNG. El proyecto tiene 13
-archivos de código y unas 2300 líneas.
+`tools/xcursorgen.py` usa Pillow para leer los PNG. El proyecto tiene 12
+archivos de código y unas 2200 líneas.
 
 ### Cursor de progreso propio
 
@@ -178,9 +178,8 @@ temas.
 ## Ambiente
 
 Fue desarrollado en Fedora 45, con Python 3.15, Inkscape 1.4.4 (AppImage) y
-KDE Plasma 6.8. El código está en GitHub
-(<https://github.com/nivaca/py-ani2xcursor>) y en Codeberg
-(<https://codeberg.org/nivaca/py-ani2xcursor>). Cada versión trae un RPM
+KDE Plasma 6.8. El código y las versiones están en GitHub
+(<https://github.com/nivaca/py-ani2xcursor>). Cada versión trae un RPM
 firmado para Fedora (`sudo rpm --import RPM-GPG-KEY-py-ani2xcursor`, luego
 `sudo dnf install` del RPM), que instala la orden `ani2xcursor`; trabaja
 con las carpetas `animated/` y `pointers/` de la carpeta actual. También se

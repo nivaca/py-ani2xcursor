@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan <nicolasvaughan@proton.me>
-"""Publica una versión de py-ani2xcursor, firmada, en GitHub y en Codeberg.
+"""Publica una versión de py-ani2xcursor, firmada, en GitHub.
 
     python3 tools/release.py [--dry-run]
 
@@ -18,9 +18,9 @@ Pasos, en orden; se detiene en el primero que falle:
    (ARCHIVO.asc) y SHA256SUMS, y comprueba las firmas en un GNUPGHOME
    temporal con solo la clave publicada (tools/sign_release.py);
 5. etiqueta HEAD con vVERSIÓN, firmada (git tag --sign), y la comprueba;
-6. sube main y la etiqueta a origin (GitHub) y a codeberg;
-7. crea la versión en GitHub (gh) y en Codeberg (tools/codeberg.py, por la
-   API), con los archivos, sus firmas y la clave;
+6. sube main y la etiqueta a origin (GitHub);
+7. crea la versión en GitHub (gh), con los archivos, sus firmas y la
+   clave;
 8. deja en dist/ el .tar.gz, el .zip y el RPM (solo los más nuevos) y
    borra build/release/.
 
@@ -44,7 +44,7 @@ KEY = "81870643CA221AF90C30554EBE6832CD35994948"
 PUBLIC = ROOT / "packaging" / f"RPM-GPG-KEY-{NAME}"
 OUT = ROOT / "build" / "release"
 DIST = ROOT / "dist"
-REMOTES = ("origin", "codeberg")
+REMOTE = "origin"  # GitHub
 
 
 def read(*command: str) -> str:
@@ -91,11 +91,9 @@ class Release:
         for tool in ("gpg", "gh", "rpmbuild", "rpmsign"):
             if not shutil.which(tool):
                 sys.exit(f"release.py: {tool} not found")
-        # El remoto de cada forja tiene que existir
-        remotes = read("git", "remote").split()
-        for remote in REMOTES:
-            if remote not in remotes:
-                sys.exit(f"release.py: no git remote {remote}")
+        # El remoto de GitHub tiene que existir
+        if REMOTE not in read("git", "remote").split():
+            sys.exit(f"release.py: no git remote {REMOTE}")
         notes(ver)
 
     def __call__(self):
@@ -134,9 +132,8 @@ class Release:
         self.run(f"Tag {tag}, signed", "git", "tag", "--sign", "--local-user", KEY,
                  "-m", title, tag)
         self.run(f"Check the signature of {tag}", "git", "tag", "--verify", tag)
-        for remote in REMOTES:
-            self.run(f"Push main and {tag} to {remote}", "git", "push", remote, "main",
-                     f"refs/tags/{tag}")
+        self.run(f"Push main and {tag} to {REMOTE}", "git", "push", REMOTE, "main",
+                 f"refs/tags/{tag}")
 
         notes_file = OUT / "NOTES.md"
         if not self.dry_run:
@@ -144,9 +141,6 @@ class Release:
         repo = "nivaca/" + NAME
         self.run("GitHub: make the release", "gh", "release", "create", tag, *assets,
                  "--repo", repo, "--title", title, "--notes-file", notes_file, "--verify-tag")
-        self.run("Codeberg: make the release (API)", sys.executable, "tools/codeberg.py",
-                 "--repo", repo, "create", tag, "--title", title, "--notes-file", notes_file,
-                 *assets)
 
         # En dist/ solo los más nuevos: el .tar.gz y el .zip (el RPM ya lo dejó build-rpm.sh)
         if not self.dry_run:
@@ -160,7 +154,7 @@ class Release:
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Publish a signed release of py-ani2xcursor.")
+    parser = argparse.ArgumentParser(description="Publish a signed release of py-ani2xcursor on GitHub.")
     parser.add_argument("--dry-run", action="store_true", help="only show the steps")
     args = parser.parse_args(argv)
     Release(args.dry_run)()

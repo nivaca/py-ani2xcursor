@@ -11,6 +11,8 @@ Cambios
 - Dos juegos de punteros con el mismo nombre se rechazan antes de escribir
   nada, y el aviso dice cuáles son. Antes, el segundo ya había reemplazado
   la copia del primero cuando el script se detenía.
+- Las versiones se publican solo en GitHub; el repositorio de Codeberg ya
+  no se mantiene al día.
 
 ## 1.3.0 (2026-12-01)
 

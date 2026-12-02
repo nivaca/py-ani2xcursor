@@ -11,6 +11,8 @@ Changelog
 - Two pointer sets with the same name are refused before anything is
   written, and the message says which sets they are. Before, the second
   had already replaced the first one's copy when the script stopped.
+- Releases are published on GitHub only; the Codeberg repository is no
+  longer kept up to date.
 
 ## 1.3.0 (2026-12-01)
 

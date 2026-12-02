@@ -302,4 +302,4 @@ Plasma 6.8. The six cursors of stage 8 were drawn frame by frame, with
 their hotspots, and all eighteen themes made from them were loaded by
 `libXcursor` at every size. The progress cursors and the two hourglasses
 were drawn frame by frame too. The RPM was built and its `%check` ran all
-the tests. The project has 13 files of code, about 2,300 lines.
+the tests. The project has 12 files of code, about 2,200 lines.
