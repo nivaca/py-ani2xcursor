@@ -3,7 +3,7 @@ Cambios
 
 *(English: [CHANGELOG.md](CHANGELOG.md))*
 
-## Sin publicar
+## 1.3.1 (2026-12-01)
 
 - Los Breeze Dark y Breeze Light del propio KDE, de la versión firmada de
   Plasma, reemplazan al Breeze Dark Cursor de polirritmico entre los temas

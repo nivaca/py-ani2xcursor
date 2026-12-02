@@ -1,4 +1,4 @@
-# py-ani2xcursor 1.3.0: descripción
+# py-ani2xcursor 1.3.1: descripción
 
 ## Análisis
 
@@ -10,7 +10,8 @@ de 2026 para un cursor concreto, el dinosaurio que camina de los viejos
 temas de Windows; por eso se llamó primero py-ani2xcursor-dino. En la
 versión 1.1.0 pasó a aceptar cualquier número de cursores, en la 1.2.0, la
 primera publicada como versión, a dejar elegir cuáles se convierten, y en
-la 1.3.0 a dar a cada uno su propio cursor de progreso.
+la 1.3.0 a dar a cada uno su propio cursor de progreso. La 1.3.1 usa
+los temas Breeze del propio KDE y se publica solo en GitHub.
 
 Los requisitos salieron de ahí. El cursor tenía que verse en Plasma 6 tal
 como era, con sus seis cuadros, sus tiempos y su punto activo, sin que el

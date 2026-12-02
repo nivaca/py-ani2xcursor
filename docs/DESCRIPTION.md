@@ -7,7 +7,7 @@ progress cursors, into copies of existing pointer themes, named after the
 cursor. Nicolas Vaughan made it on 1 December 2026, in one day. It began
 with a single cursor, the walking dinosaur of the old Windows themes,
 which I wanted to see again on my own desktop, and was first called
-py-ani2xcursor-dino. Here I explain how it was made, in eleven stages.
+py-ani2xcursor-dino. Here I explain how it was made, in twelve stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The script uses only the standard library of Python; the helper
@@ -266,6 +266,16 @@ The script did notice it, but only after the second set had replaced the
 copy of the first. Now every name is checked before anything is written,
 and the message names both sets. The fork, a recolouring of the same
 cursors, was then left out.
+
+12. GitHub only
+---------------
+
+Up to 1.3.0 every release went to GitHub and to Codeberg. From 1.3.1 it
+goes to GitHub only: `tools/release.py` lost its Codeberg steps and
+options, and `tools/codeberg.py` was deleted. The repository on Codeberg
+is no longer kept up to date. Version 1.3.1 also brings the
+changes of stage 11: KDE's own Breeze themes, and the check of names
+before anything is written.
 
 Testing
 -------

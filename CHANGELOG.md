@@ -3,7 +3,7 @@ Changelog
 
 *(Español: [CHANGELOG_es.md](CHANGELOG_es.md))*
 
-## Unreleased
+## 1.3.1 (2026-12-01)
 
 - KDE's own Breeze Dark and Breeze Light, from the signed Plasma release,
   replace polirritmico's Breeze Dark Cursor among the themes used; the

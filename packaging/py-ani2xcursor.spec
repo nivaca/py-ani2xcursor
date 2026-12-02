@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-ani2xcursor
-Version:        1.3.0
+Version:        1.3.1
 Release:        1%{?dist}
 Summary:        Turn animated Windows cursors (.ani) into KDE Plasma cursor themes
 
@@ -58,6 +58,11 @@ install -Dpm 0755 ani2xcursor.py %{buildroot}%{_bindir}/ani2xcursor
 %{_bindir}/ani2xcursor
 
 %changelog
+* Wed Dec 02 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.3.1-1
+- KDE's own Breeze Dark and Breeze Light in place of the Breeze Dark Cursor
+  fork; two pointer sets with the same name refused before anything is written;
+  releases on GitHub only.
+
 * Tue Dec 01 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.3.0-1
 - A progress cursor of its own for each animated cursor (NAME.progress.ani); the
   free hourglass of Hackneyed among the cursors listed.

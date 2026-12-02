@@ -35,7 +35,7 @@ KDE Plasma uses). For each .ani, every pointer set found in pointers/orig
 gets a copy in pointers/dist, named after the .ani ("Breeze Dark-dinosaur"
 for dinosaur.ani), with that cursor as the busy and progress cursors."""
 
-__version__ = "1.3.0"
+__version__ = "1.3.1"
 
 HERE = Path(__file__).resolve().parent
 
