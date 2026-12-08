@@ -47,6 +47,11 @@ DIST = ROOT / "dist"
 REMOTE = "origin"  # GitHub
 
 
+#  Quien firma la etiqueta lleva el correo de la clave, para que
+#  GitHub la muestre como verificada (no cambia el de los commits)
+TAGGER = ("-c", "user.email=nicolasvaughan@proton.me")
+
+
 def read(*command: str) -> str:
     """Salida de una orden, sin el salto final."""
     return subprocess.run(command, cwd=ROOT, check=True, capture_output=True,
@@ -129,7 +134,7 @@ class Release:
         assets = [*files, *(f.with_name(f.name + ".asc") for f in files),
                   OUT / "SHA256SUMS", OUT / "SHA256SUMS.asc", key_copy]
 
-        self.run(f"Tag {tag}, signed", "git", "tag", "--sign", "--local-user", KEY,
+        self.run(f"Tag {tag}, signed", "git", *TAGGER, "tag", "--sign", "--local-user", KEY,
                  "-m", title, tag)
         self.run(f"Check the signature of {tag}", "git", "tag", "--verify", tag)
         self.run(f"Push main and {tag} to {REMOTE}", "git", "push", REMOTE, "main",
