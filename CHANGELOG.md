@@ -3,6 +3,13 @@ Changelog
 
 *(Español: [CHANGELOG_es.md](CHANGELOG_es.md))*
 
+## Unreleased
+
+- The release script (`tools/release.py`) makes the tag with
+  nicolasvaughan@proton.me, the address of the signing key, as the
+  tagger's, so that GitHub shows the tag as verified; the commits keep
+  their own address.
+
 ## 1.3.1 (2026-12-01)
 
 - KDE's own Breeze Dark and Breeze Light, from the signed Plasma release,
